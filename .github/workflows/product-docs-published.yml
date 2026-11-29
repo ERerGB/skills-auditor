@@ -1,0 +1,16 @@
+name: Product documentation published
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - 'docs/**'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record published revision
+        run: printf 'Documentation revision at [%s](%s/%s/commit/%s)\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
