@@ -20,6 +20,7 @@ from ..lifecycle.snapshots import inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
+from . import dependencies
 
 
 class Node:
@@ -311,6 +312,20 @@ class Node:
         try:
             records = self._records(manager, workspace_id)
             indexed = {(r["platform"], r["name"]): r for r in records}
+            entries = {}
+            for name, choice in selected.items():
+                local = manager.repository.get("workspace_skill_uuid", digest([workspace_id, name]))
+                portable = declared.get("skill_ids", {}).get(name) or (local and local["data"]["skill_id"])
+                if subscription and choice["source"] not in subscription["local_sources"]:
+                    portable = subscription["entries"][name]
+                source = choice["source"]
+                entries[name] = dependencies.SelectedEntry(portable, candidates[source], choice["entry"],
+                                                           packets[source]["inspection"]["source_tree_sha256"])
+            checks = dependencies.inspect(entries, Path(workspace["path"]), declared.get("dependency_files", {}))
+            findings.extend({"code": "workspace_dependency", **row} for row in dependencies.blockers(checks))
+            if request.get("preview"):
+                return {"status": "blocked" if findings else "planned", "dependencies": checks,
+                        "findings": findings, "selected": sorted(selected)}
             for item in desired:
                 name, platform = item["name"], item["platform"]
                 record = indexed.get((platform, name))
@@ -401,6 +416,7 @@ class Node:
                 "workspace": workspace_id, "workspace_binding": workspace, "declaration": declared,
                 "created_at": utc_now(), "actions": actions, "children": children,
                 "expectations": expectations, "desired": desired, "findings": findings,
+                "dependencies": checks,
                 **({"discovery": self._discovery(workspace)} if "grok" in workspace["platforms"] else {}),
                 "status": "blocked" if findings else "planned",
                 "summary": {"changes": len(children), "unchanged": sum(a["action"] == "noop" for a in actions)}}, "plan_id")
@@ -451,6 +467,7 @@ class Node:
             if journal_path.exists():
                 journal = read_json(journal_path)
                 if journal["status"] == "completed":
+                    self._recheck_dependencies(plan, manager)
                     for child, result in zip(plan["children"], journal["results"]):
                         manager.apply(child["plan"], approve_plan_id=child["plan"]["plan_id"], transaction_id=result["transaction_id"])
                     for expected in plan["expectations"]:
@@ -494,6 +511,29 @@ class Node:
         finally:
             manager.repository.close()
 
+    def _recheck_dependencies(self, plan, manager):
+        # Reconstruct the effective entries even for plans saved before preflight.
+        children = {c["plan"]["installation_id"]: c["plan"]["version"] for c in plan["children"]}
+        entries = {}
+        for item in plan["actions"]:
+            if item["action"] == "disable" or "entry" not in item or item["name"] in entries:
+                continue
+            iid = item["installation_id"]
+            version = children.get(iid)
+            if version is None:
+                version = manager._version(manager.get_installation(iid)["version_id"])
+            sha = version["snapshot"]["source_tree_sha256"]
+            root = Path(version["snapshot"]["path"])
+            if not root.is_dir():
+                root = self.root / "candidates" / sha
+            entries[item["name"]] = dependencies.SelectedEntry(item.get("skill_id"), root, item["entry"], sha)
+        checks = dependencies.inspect(entries, Path(plan["workspace_binding"]["path"]),
+                                      plan["declaration"].get("dependency_files", {}))
+        missing = dependencies.blockers(checks)
+        reviewed = [row for row in plan.get("dependencies", []) if row["required"]]
+        if missing or [row for row in checks if row["required"]] != reviewed:
+            fail("workspace_dependency_stale", "Required dependencies changed. Review a new plan.", findings=missing)
+
     def _published_inflight(self, plan, journal, manager):
         """Recognize a published pointer before core/workspace metadata commits.
 
@@ -532,6 +572,7 @@ class Node:
 
     def _execute(self, plan, journal, path, manager):
         try:
+            self._recheck_dependencies(plan, manager)
             # Both first application and explicit resume pass this boundary.
             # Completed siblings remain selected owned targets; a new shadow
             # must stop before any pending installation advances.
@@ -715,7 +756,7 @@ class Node:
 
     def dispatch(self, request):
         fields(request, {"method", "environment", "generation"},
-               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection"})
+               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview"})
         identifier(request["environment"])
         identifier(request["generation"])
         methods = {"register": self.register, "inspect": self.inspect, "plan": self.plan, "apply": self.apply,

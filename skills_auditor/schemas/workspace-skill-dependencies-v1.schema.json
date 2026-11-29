@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Skill dependency preflight manifest",
+  "type": "object", "additionalProperties": false, "required": ["schema_version", "dependencies"],
+  "properties": {
+    "schema_version": {"const": "skills-auditor-dependencies/v1"},
+    "dependencies": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["step", "required", "kind", "target"],
+      "properties": {
+        "step": {"type": "string", "pattern": "\\S"},
+        "required": {"type": "boolean"},
+        "kind": {"enum": ["file", "project-file", "skill"]},
+        "target": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "skill"}}}, "then": {"properties": {"target": {"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}}}},
+        {"if": {"properties": {"kind": {"const": "project-file"}}}, "then": {"properties": {"target": {"pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"}}}}
+      ]
+    }}
+  }
+}
