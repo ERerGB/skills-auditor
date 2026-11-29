@@ -186,7 +186,7 @@ If you are integrating, extending, or automating it:
 | Inspect the agent and Python surfaces | [Skill contract and API reference](docs/skill-contract.md) |
 | Maintain or compare the project | [Releasing](docs/releasing.md) · [Alternatives](docs/alternatives.md) |
 
-Full searchable map: [Skills Auditor Atlas](https://docs.skilltrace.workers.dev/oss/skills-auditor/)
+Browse the [product documentation](https://docs.skilltrace.workers.dev/) or explore the [Skills Auditor Atlas](https://docs.skilltrace.workers.dev/oss/skills-auditor/)
 
 Python 3.9+ · `tomli` on Python <3.11; standard library on 3.11+ · [MIT License](LICENSE) ·
 [GitHub repository](https://github.com/ERerGB/skills-auditor)
