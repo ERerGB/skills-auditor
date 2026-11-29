@@ -19,6 +19,8 @@ PACKAGE_FILES = {
     "skills_auditor/__main__.py",
     "skills_auditor/_version.py",
     "skills_auditor/cli.py",
+    "skills_auditor/protocol.py",
+    "skills_auditor/schemas/protocol-relations-v1.schema.json",
     "skills_auditor/environments.py",
     "skills_auditor/integration.py",
     "skills_auditor/ledger.py",

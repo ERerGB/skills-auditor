@@ -61,6 +61,15 @@ class TestInstalledDistributionSmoke(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(command, result.stdout)
 
+    def test_protocol_command_reads_links_from_installed_wheel(self) -> None:
+        entry = PROJECT_ROOT / "skills" / "discover" / "SKILL.md"
+        result = self.run_process(str(CLI), "protocol", str(entry))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["source"]["name"], "skills-auditor-discover")
+        self.assertIn(("references", "../../SKILL.md"),
+                      [(edge["relation"], edge["target"]) for edge in report["relations"]])
+
     def test_import_resolves_outside_the_source_checkout(self) -> None:
         probe = (
             "import json, pathlib, skills_auditor; "
