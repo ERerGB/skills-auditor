@@ -44,6 +44,11 @@ def version_entry(version):
     return str(Path(version["snapshot"]["path"]) / version.get("entrypoint", "."))
 
 
+def _version_digest(skill_id, descriptor, selection):
+    content = {key: value for key, value in descriptor.items() if key != "path"}
+    return digest({"skill_id": skill_id, **content, **selection})
+
+
 def _entrypoint(value):
     if (not isinstance(value, str) or not value or "\\" in value or any(ord(c) < 32 for c in value) or Path(value).is_absolute()
             or ".." in Path(value).parts or str(Path(value)) != value):
@@ -154,6 +159,26 @@ class Manager:
     def get_skill(self, skill_id):
         return self._get("skill", skill_id)["data"]
 
+    def protocol_relations(self, version_id, *, claude_code=False):
+        """Reconstruct declarations from one retained, verified package version."""
+        from ..protocol import inspect_document
+
+        with locked_paths([self.state_root / "registry"]):
+            self._state_safety()
+            version = self._version(version_id)
+            snapshot = version["snapshot"]
+            if Path(snapshot["path"]) != self.store_root / snapshot["snapshot_tree_sha256"] / "tree":
+                raise LifecycleError("snapshot_invalid_descriptor", "Snapshot belongs to another store.")
+            selection = {"entrypoint": version["entrypoint"]} if "entrypoint" in version else {}
+            if version["version_id"] != version_id or _version_digest(version["skill_id"], snapshot, selection) != version_id:
+                raise LifecycleError("snapshot_invalid_descriptor", "Version identity does not match its snapshot and entrypoint.")
+            verify_snapshot(snapshot)
+            entry = Path(_entrypoint(version.get("entrypoint", "."))) / "SKILL.md"
+            report = inspect_document(Path(snapshot["path"]) / entry,
+                                      "claude-skill" if claude_code else "skill")
+            report["source"].update(file=str(entry), version_id=version_id, skill_id=version["skill_id"])
+            return report
+
     def inspect_transaction(self, transaction_id):
         return self._get("transaction", transaction_id)["data"]
 
@@ -254,7 +279,7 @@ class Manager:
             if selected_entry != "." and not (source_path / selected_entry / "SKILL.md").is_file():
                 raise LifecycleError("invalid_entrypoint", "Package entrypoint must contain SKILL.md.")
             selection = {"entrypoint": selected_entry} if selected_entry != "." else {}
-            version_id = digest({"skill_id": skill_id, **inspection, **selection})
+            version_id = _version_digest(skill_id, inspection, selection)
             version = {
                 "version_id": version_id, "skill_id": skill_id,
                 "parent_version_id": before["version_id"] if before else None,
@@ -489,7 +514,7 @@ class Manager:
                 raise ValueError("steps")
             existing_version = self.repository.get("version", plan["version"]["version_id"])
             selection = {"entrypoint": origin["entrypoint"]} if "entrypoint" in origin else {}
-            expected_version_id = digest({"skill_id": plan["skill"]["skill_id"], **{key: value for key, value in snapshot.items() if key != "path"}, **selection})
+            expected_version_id = _version_digest(plan["skill"]["skill_id"], snapshot, selection)
             if plan["version"]["version_id"] != expected_version_id:
                 raise ValueError("version content identity")
             same_origin = bool(existing_version and existing_version["data"] == plan["version"])

@@ -20,6 +20,8 @@ Register the target project and select published source IDs in its baseline usin
 
 ## Account directory and environment subscriptions (development version)
 
+The [project plugin design](project-plugin-design.md) describes the proposed user experience for managing reusable procedures and its interaction with running tasks.
+
 The production v0.13.0 service supports immutable releases. The development client also supports a directory-enabled host. Each workspace is an account directory. All enrolled environments can browse its registrations. A fresh environment starts with zero subscriptions. The directory also works before the account publishes its first release.
 
 | Record | Identity and scope | Meaning |

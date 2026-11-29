@@ -120,3 +120,7 @@ as `trace` resources. `ledger-check` updates the ledger's `checks` block.
 - [`config/discovery-profile.multisource.example.json`](../config/discovery-profile.multisource.example.json)
 - [`config/discovery-profile.gstack-multiplatform.example.json`](../config/discovery-profile.gstack-multiplatform.example.json)
 - [`config/sources.example.json`](../config/sources.example.json)
+
+## Inspect protocol relationships
+
+`skills-audit protocol SKILL.md` prints a versioned JSON report. Select a host format explicitly with `--kind`. To inspect the declarations of an installed or historical version, use `skills-audit lifecycle --project-root PROJECT protocol VERSION_ID`. See the [protocol research and evidence contract](skill-entry-topology.md#可执行的关系报告) and the [report schema](../skills_auditor/schemas/protocol-relations-v1.schema.json).

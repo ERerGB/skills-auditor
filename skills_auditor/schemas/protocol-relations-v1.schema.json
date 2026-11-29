@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Skill protocol relationship evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "relations"],
+  "properties": {
+    "schema_version": {"const": "skills-auditor-protocol-relations/v1"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "file", "sha256"],
+      "dependentRequired": {"skill_id": ["version_id"], "version_id": ["skill_id"]},
+      "properties": {
+        "kind": {"enum": ["skill", "claude-skill", "claude-agent", "claude-plugin", "claude-request", "claude-hook"]},
+        "file": {"$ref": "#/$defs/text"},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "name": {"$ref": "#/$defs/text"},
+        "skill_id": {"$ref": "#/$defs/text"},
+        "version_id": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "relations": {"type": "array", "items": {"$ref": "#/$defs/edge"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["relation", "location", "target"],
+      "properties": {
+        "relation": {"enum": ["references", "mentions-path", "declares-allowed-tools", "declares-requirement", "delegates-to", "preloads", "provides-skill-root", "offers-skill", "attempts-invocation"]},
+        "location": {"$ref": "#/$defs/text"},
+        "target": {"$ref": "#/$defs/text"},
+        "requested_version": {"$ref": "#/$defs/text"},
+        "provider": {"$ref": "#/$defs/text"},
+        "session": {"$ref": "#/$defs/text"}
+      },
+      "allOf": [
+        {"if": {"properties": {"relation": {"const": "offers-skill"}}}, "then": {"required": ["provider"]}, "else": {"not": {"anyOf": [{"required": ["provider"]}, {"required": ["requested_version"]}]}}},
+        {"if": {"properties": {"relation": {"const": "attempts-invocation"}}}, "then": {"required": ["session"]}, "else": {"not": {"required": ["session"]}}}
+      ]
+    }
+  }
+}

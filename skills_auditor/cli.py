@@ -2214,6 +2214,11 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     from skills_auditor.lifecycle.cli import register as register_lifecycle
     register_lifecycle(sub)
 
+    from skills_auditor.protocol import SOURCE_KINDS
+    protocol = sub.add_parser("protocol", help="Inspect Skill or host relationship evidence as JSON")
+    protocol.add_argument("file", type=Path)
+    protocol.add_argument("--kind", choices=SOURCE_KINDS, default="skill")
+
     p_integrate = sub.add_parser(
         "integrate",
         help="Create and save a reviewable integration plan for named host targets",
@@ -2857,6 +2862,17 @@ def _main(prog: Optional[str] = None) -> int:
         return run_control(args)
     if args.command not in {"record-sensor-event", "record-trigger-log"}:
         preflight_warning(getattr(args, "log_dir", None))
+
+    if args.command == "protocol":
+        from skills_auditor.lifecycle.common import LifecycleError
+        from skills_auditor.protocol import inspect_document
+        try:
+            report = inspect_document(args.file, args.kind)
+        except (OSError, ValueError, LifecycleError, RecursionError) as error:
+            print(f"Cannot inspect protocol document: {error}", file=sys.stderr)
+            return 2
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "integrate":
         from skills_auditor.integration import (

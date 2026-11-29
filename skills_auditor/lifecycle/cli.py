@@ -161,6 +161,9 @@ def configure(parser):
     flight.add_argument("--cached", action="store_true", help="Diagnostic cached evidence only; no fresh verification.")
     for command in (status, flight):
         command.add_argument("--max-age-seconds", type=int, default=300)
+    protocol = commands.add_parser("protocol", help="Inspect relationships declared by one retained version.")
+    protocol.add_argument("version_id")
+    protocol.add_argument("--claude-code", action="store_true", help="Include Claude Code frontmatter extensions.")
     inspect = commands.add_parser("inspect", help="Read historical records, not proof of current health.")
     inspect.add_argument("kind", choices=("transaction", "installation", "skill", "receipt", "version", "grant", "verification", "incident", "capture-evidence"))
     inspect.add_argument("identifier")
@@ -174,7 +177,7 @@ def configure(parser):
     listing.add_argument("--limit", type=int)
     listing.add_argument("--after-kind")
     listing.add_argument("--after-id")
-    for command in [plan, apply, verify, status, flight, inspect, recover, listing] + _consumers(commands):
+    for command in [plan, apply, verify, status, flight, protocol, inspect, recover, listing] + _consumers(commands):
         command.add_argument("--format", choices=("text", "json"), default=argparse.SUPPRESS)
     return parser
 
@@ -381,6 +384,8 @@ def execute(arguments):
         if command == "preflight":
             result = preflight(manager, arguments.installation_id, refresh=not arguments.cached, max_age_seconds=arguments.max_age_seconds)
             return result, result["exit_code"]
+        if command == "protocol":
+            return manager.protocol_relations(arguments.version_id, claude_code=arguments.claude_code), 0
         if command == "inspect":
             if arguments.kind == "incident":
                 return incidents.get_incident(manager, arguments.identifier), 0
