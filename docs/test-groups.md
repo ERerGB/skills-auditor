@@ -35,4 +35,10 @@ python3 scripts/run_test_group.py cross-environment --wheel "$WHEEL" --registry 
 
 本机 Codex 0.170.0 和 Claude Code 2.1.332 分别从干净项目中发现报销入口，并通过工具读回同一个合成模板字段 `review_field=EXPENSE-QA-7341`。两次使用同一 wheel 与 Skill 摘要，项目使用本地合成副本。目录发现、工具读回与进程结果见[跨 AI 本机补测收据](test-group-cross-ai-local.example.json)。
 
-staging 注册服务和 D1 已完成只读核对，双容器回归使用的发布摘要吻合。当前账号的 Containers 请求被拒绝，云端两组仍为 `unverified`。跨环境的 34 行历史收据已通过复查，中断清理与重复回收已在本地 SQLite 和模拟容器端点验证。云端仍需验证双环境状态、固定账号与订阅下两个客户端的工具读回，以及中断后的资源回收。
+### 2026-11-30 staging 实测
+
+| 范围 | 实际观察 |
+| --- | --- |
+| 跨环境 | Cloudflare Containers 分别运行兄弟项目、订阅和项目来源三个场景。双容器历史检查器重新核对 34 行全部通过。三次清理各销毁 2 个容器，6 个旧凭据全部返回 401，每次临时数据库行数均为 0。 |
+| 跨 AI | 真实容器中，两个干净项目安装了同一候选 wheel、同一发布摘要和两项相同订阅。Codex 0.170.0 原生目录发现了报销入口，Claude Code 2.1.332 返回了版本。8 项通过，5 项因缺少 staging 专用模型凭据标记为 `unverified`，包括两个工具读取。 |
+| 中断与回收 | 绑定测试身份后注入中断。收据记录 `after-bind: interrupted`，旧凭据请求返回 401，临时数据库行数为 0，1 个容器已销毁。用相同编号重复回收，临时行数仍为 0，容器仍已关闭。 |
