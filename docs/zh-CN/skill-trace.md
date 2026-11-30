@@ -69,19 +69,19 @@ skills-audit lifecycle --project-root /managed-project investigate INCIDENT_ID
 缺失、格式错误、外来或不一致的记录，且绝不解引用其存储的路径。
 调查仅返回去重的 `capture_evidence` 仅针对其当前页面（最多 50 个事件，
 每条笔记 20 个引用和 1000 条捕获记录），而非无限制的传感器日志搜索。请参阅
-[托管调查合同](managed-lifecycle.md#optional-capture-evidence) 了解保留、
+[托管调查合同](managed-lifecycle.md#可选的捕获证据) 了解保留、
 模式兼容性和输出限制。捕获记录是诊断叶节点，没有有效载荷
 保留根，不能替代验证或解决事件为已修复。
 
 ## 安装和控制
 
-请遵循 [插件安装指南](install.md#optional-skill-trace-plugin) 了解本地
+请遵循 [插件安装指南](install.md#可选的-skill-trace-插件) 了解本地
 市场、显式捕获选择、用户级信任审核、升级和验证步骤。
 插件特定的 JSON 偏好设置绝不编辑 Codex `config.toml`、受信任哈希或全局
 钩子功能标志。独立收集器默认关闭；启用捕获和信任处理程序
 两者都必需。禁用捕获会保留历史记录和所有普通 Skills Auditor 命令。
 
-如果事件缺失，请参阅 [捕获故障排除](troubleshooting.md#skill-trace-captures-no-events)。
+如果事件缺失，请参阅 [捕获故障排除](troubleshooting.md#skill-trace-未捕获任何事件)。
 返回 [README 概览](../../README.md#optional-skill-trace) 作为操作入口。
 
 ## 显式项目资源作用域

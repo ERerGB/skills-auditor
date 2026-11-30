@@ -80,10 +80,10 @@ skills-audit audit --skills-dir "$HOME/.cursor/skills"
 设置、其来源和健康状况。使用 `--format json` 查看任务 ID、日志根目录和观察到的处理程序。
 
 - `disabled`：捕获被故意关闭。如果你需要它，请遵循
-  [启用和信任步骤](install.md#optional-skill-trace-plugin)。环境覆盖
+  [启用和信任步骤](install.md#可选的-skill-trace-插件)。环境覆盖
   可以优先于保存的偏好设置； `status` 标识该来源。
 - `unverified` 或 `stale`：检查 Codex CLI 中**此插件**的四个处理程序 `/hooks`，使用
-  与桌面应用相同的用户和 `CODEX_HOME` 。检查已安装更新的插件，其当前定义是否被信任和启用。然后使用[安装指南](install.md#install-the-plugin-and-its-python-core).
+  与桌面应用相同的用户和 `CODEX_HOME` 。检查已安装更新的插件，其当前定义是否被信任和启用。然后使用[安装指南](install.md#安装插件及其-python-核心).
 - `error`：检查消息中指定的设置或日志路径是否存在无效内容或访问失败。该检查不会自动修复这些文件或更改信任。
 
 安装或钩子更新后，启动一个新的任务，执行真实的本地文件读取，然后运行
@@ -91,7 +91,7 @@ skills-audit audit --skills-dir "$HOME/.cursor/skills"
 从外部终端，在任务目录中运行并传递 `--session-id <task-id>`。
 旧日志、仅有的会话开始证据以及手动脚本冒烟测试无法确定健康状况。
 在调查期间，普通审计仍然可用。请参阅
-[健康状态协议](skill-trace.md#independent-preflight)，了解证据限制和退出代码。
+[健康状态协议](skill-trace.md#独立预检)，了解证据限制和退出代码。
 
 ## 退出代码
 
@@ -126,7 +126,7 @@ skills-audit lifecycle --project-root /project inspect transaction TRANSACTION_I
 skills-audit lifecycle --project-root /project recover TRANSACTION_ID --mode inspect
 ```
 
-在选择明确批准的简历或补偿之前，检查各个步骤和当前路径。早期的指针更改可能已经发生，但尚未完成回执。旧的成功回执是历史证据，而不是绕过后续失效或安装版本更改的捷径。完成的事务需要新的逆向计划，而不是未完成事务的补偿。参见[托管恢复](managed-lifecycle.md#failure-and-recovery)。
+在选择明确批准的简历或补偿之前，检查各个步骤和当前路径。早期的指针更改可能已经发生，但尚未完成回执。旧的成功回执是历史证据，而不是绕过后续失效或安装版本更改的捷径。完成的事务需要新的逆向计划，而不是未完成事务的补偿。参见[托管恢复](managed-lifecycle.md#失败与恢复)。
 
 ## 复制工作区到容器后技能消失
 
