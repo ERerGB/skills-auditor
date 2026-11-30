@@ -34,7 +34,7 @@ skills-audit integrate --config skills-auditor.json \
 ```
 
 当前 Codex 从 `.agents/skills` 并遵循符号链接的技能文件夹
-（[官方文档](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills））。
+（[官方文档](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)）。
 Auditor `--target codex` 现在默认使用 `.agents/skills`；上述显式覆盖也
 适用于早期默认使用 `.codex/skills`的 Auditor 版本。使用目标运行时的约定，并在注册后测试一个新的代理会话。成功的 Auditor 回执证明文件和链接状态，而非代理使用情况。
 

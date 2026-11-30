@@ -92,7 +92,7 @@ skills-audit integrate
 
 ## 应用和回执
 
-应用由 `integrate`:
+将 `integrate` 输出的计划文件路径原样传给下一条命令：
 
 ```bash
 skills-audit apply .skills-auditor-local/plans/<plan-id>.json

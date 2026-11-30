@@ -19,13 +19,13 @@
 6. 可选同步预览。
 7. 结束审核。
 
-技能仅在操作者明确请求应用或设置时通过 `--apply`：
+只有操作者明确要求应用更改，或设置了以下变量时，技能才会传入 `--apply`：
 
 ```bash
 export SKILLS_AUDITOR_APPLY=1
 ```
 
-`SKILLS_AUDITOR_DRY_RUN=1` 仍然是兼容性覆盖，并且始终抑制应用。删除策略即使在启用应用时也始终需要明确的操作符措辞。
+`SKILLS_AUDITOR_DRY_RUN=1` 仍然是兼容性覆盖，并且始终抑制应用。即使已启用应用更改，删除操作仍需操作者明确授权。
 
 ## 宿主集成
 
@@ -50,12 +50,12 @@ skills-audit verify <receipt.json>
 `plan`, `apply`, `verify`, `recover`, `get_installation`, `list_installations`, `get_skill`
 和 `inspect_transaction`。对于必须不初始化状态的读取器，请使用 `create=False`，
 完成后关闭 `manager.repository`。对于不受信任的已保存输入，优先使用 CLI JSON：
-其加载器在执行前会拒绝重复键、非正规文件和超大负载。
+其加载器在执行前会拒绝重复键、非普通文件和超大负载。
 
 `skills_auditor.lifecycle.status.read_status` 是纯缓存读取；
 `preflight(..., refresh=True)` 观察当前完整性并返回继续/警告/阻止。
 本地核验记录和授权提交在派生状态发布之前，
-因此发布状态预测失败不能抹去已观察到的拒绝。宿主负责实际调用预检并尊重其结果。
+因此，即使派生状态发布失败，已记录的拒绝结果仍会保留。宿主负责实际调用预检并尊重其结果。
 
 其他本地 API 共享该管理器和仓库：
 
