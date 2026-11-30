@@ -1,0 +1,9 @@
+{
+  "schema_version": "skills-auditor-dependencies/v1",
+  "dependencies": [
+    {"step":"填写报销单","kind":"file","target":"assets/expense.txt","required":true},
+    {"step":"核对发票","kind":"skill","target":"00000000-0000-0000-0000-000000000002","required":true},
+    {"step":"检查报销制度","kind":"project-file","target":"policy","required":true},
+    {"step":"选读说明","kind":"file","target":"faq.txt","required":false}
+  ]
+}
