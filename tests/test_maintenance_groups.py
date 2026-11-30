@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 from subprocess import CompletedProcess
 
 from scripts.test_groups.ai_probe import evidence, probe
-from scripts.test_groups.runtime_probes import cursor_read, dsh_evidence, probe_runtime
+from scripts.test_groups.runtime_probes import cursor_cli_models, cursor_read, dsh_evidence, probe_runtime
 
 
 class ExpenseReadEvidence(unittest.TestCase):
@@ -97,11 +97,12 @@ class ExpenseReadEvidence(unittest.TestCase):
         entry.parent.mkdir(parents=True)
         entry.write_text(self.field)
         available = [{"modelId": "grok-test", "name": "Grok Test"}]
-        cases = [(available, "Grok Test", "grok-test"), (available, "Auto", None), ([], None, None)]
+        cases = [(available, "Grok Test", "Grok Test"), (available, "Grok 4.7 High", "Grok 4.7 High"), (available, "Auto", None), ([], None, None)]
         for catalog, observed, expected in cases:
             events = [dict(type="system", subtype="init", model=observed),
                       dict(type="result", subtype="success", is_error=False)]
-            with self.subTest(observed=observed), patch("shutil.which", return_value="cursor-agent"), \
+            with patch("scripts.test_groups.runtime_probes.cursor_cli_models", return_value=[{"modelId": "other"}]), \
+                    self.subTest(observed=observed), patch("shutil.which", return_value="cursor-agent"), \
                     patch.dict("os.environ", CURSOR_API_KEY="test"), \
                     patch("subprocess.check_output", return_value="2026.11.22-test"), \
                     patch("scripts.test_groups.runtime_probes.cursor_catalog", new_callable=AsyncMock,
@@ -115,3 +116,9 @@ class ExpenseReadEvidence(unittest.TestCase):
                 else:
                     run.assert_not_called()
                     self.assertEqual(result["unavailable"], "grok-unavailable")
+
+    def test_cli_catalog_handles_display_names_and_current_default_markers(self):
+        output = "Available models\n\n\x1b[32mgrok-4.7\x1b[0m - Grok 4.7 (current, default)\nauto - Auto\n"
+        with patch("subprocess.run", return_value=CompletedProcess([], 0, output, "")):
+            self.assertEqual(cursor_cli_models("cursor-agent", self.project, {}),
+                             [{"modelId": "grok-4.7", "name": "Grok 4.7"}, {"modelId": "auto", "name": "Auto"}])

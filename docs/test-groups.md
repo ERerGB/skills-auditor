@@ -18,7 +18,7 @@ python3 scripts/run_test_group.py cross-ai --wheel "$WHEEL" --registry "$REGISTR
 python3 scripts/run_test_group.py cross-environment --wheel "$WHEEL" --registry "$REGISTRY"
 ```
 
-跨 AI 组默认运行 Codex 和 Claude Code。以下两条命令分别启动新的 Cloudflare staging 容器，从同一发布摘要安装订阅项到项目的 `.agents/skills`。DSH 用原生 `skill` 工具加载报销指引，再用 `read` 读取模板。Cursor CLI 通过 ACP 查询项目目录和账号可用模型，显式选择 Grok；收据核对会话实际使用的模型、Read 工具结果以及 CLI 正常结束事件。缺少专用凭据或账号没有可选 Grok 时，收据标记对应步骤为 `unverified`。
+跨 AI 组默认运行 Codex 和 Claude Code。以下两条命令分别启动新的 Cloudflare staging 容器，从同一发布摘要安装订阅项到项目的 `.agents/skills`。DSH 用原生 `skill` 工具加载报销指引，再用 `read` 读取模板。Cursor CLI 通过 ACP 查询项目目录和可用模型。如需补查，使用同一账号的 `--list-models`，再显式选择 Grok。收据分别记录请求的型号、会话实际型号、Read 工具结果及 CLI 结束事件。缺少专用凭据或账号没有可选 Grok 时，收据标记对应步骤为 `unverified`。
 
 ```sh
 python3 scripts/run_test_group.py cross-ai --client dsh --wheel "$WHEEL" --registry "$REGISTRY"
@@ -50,4 +50,7 @@ python3 scripts/run_test_group.py cross-ai --client cursor-grok --wheel "$WHEEL"
 | 跨 AI | 两个干净项目安装同一候选 wheel 和发布包，订阅相同的两项 Skill。Codex 0.170.0 和 Claude Code 2.1.332 均从原生目录发现报销入口，分别通过只读 shell 和 Read 工具读到 `review_field=EXPENSE-QA-7341`。13 项通过。临时凭据已撤权，容器已销毁，临时数据库行数为 0。[云端脱敏收据](test-group-cross-ai-staging.example.json) |
 | 中断与回收 | 绑定测试身份后注入中断。收据记录 `after-bind: interrupted`，旧凭据请求返回 401，临时数据库行数为 0，1 个容器已销毁。用相同编号重复回收，临时行数仍为 0，容器仍已关闭。 |
 
-Cursor CLI `2026.11.22-e9042b2` 与 DSH `0.2.2-rc.5` 已分别在干净的 staging 容器启动。两个收据各通过 7 项，包括相同的 wheel、发布包、两项订阅及清理。首次执行时两项专用模型凭据均未绑定，原生目录、模板读回、模型调用以及 Cursor 的实际 Grok 型号仍待验证。
+Cursor CLI `2026.11.22-e9042b2` 与 DSH `0.2.2-rc.5` 已分别在干净的 staging 容器启动。两个收据各通过 7 项，包括相同的 wheel、发布包、两项订阅及清理。首次执行时两项专用模型凭据均未绑定。
+
+
+配置专用凭据后，Cursor CLI 在真实项目中请求 `grok-4.7-low`，会话回报 `Grok 4.7 256K Low`，Read 工具读回 `review_field=EXPENSE-QA-7341`，进程正常结束。11 项检查中 10 项通过。未通过的是原生目录发现：安装的 Skill 是指向目录外的符号链接，ACP 没有列出它。在另一干净项目将同一份 Skill 作为普通目录放入同一位置，ACP 成功列出。收据的 `directory` 始终取自候选 wheel 的真实安装。

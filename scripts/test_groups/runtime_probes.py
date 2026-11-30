@@ -2,9 +2,11 @@
 import asyncio
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 
 
 class Prerequisite(Exception):
@@ -76,6 +78,42 @@ async def cursor_catalog(executable, project, env):
         await proc.communicate()
 
 
+GROK_ID = r"grok(?:[-.][a-z0-9.-]{1,50})?"
+
+
+def choose_grok(models):
+    available = [m for m in models if re.fullmatch(GROK_ID, m["modelId"])]
+    return next((m for m in available if m["modelId"] == "grok-4.7"), next(iter(available), None))
+
+
+def cursor_cli_models(executable, project, env):
+    proc = subprocess.run([executable, "--list-models"], env=env, cwd=project,
+                          capture_output=True, text=True, timeout=30)
+    if proc.returncode:
+        raise Prerequisite("model-catalog")
+    models = []
+    for line in proc.stdout.splitlines():
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+        row = re.fullmatch(r"([a-zA-Z0-9][a-zA-Z0-9._-]*) - (.+)", line)
+        if row:
+            models.append(dict(modelId=row[1], name=re.sub(r" \((?:current|default|current, default)\)$", "", row[2])))
+        elif re.fullmatch(GROK_ID, line):
+            models.append(dict(modelId=line, name=line))
+    if not models:
+        raise Prerequisite("model-catalog")
+    return models
+
+
+def cursor_copy_control(executable, entry, env):
+    # Keep the actual installation intact. A control can explain a failed native scan only.
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp)
+        subprocess.run(["git", "init", "-q", project], check=True)
+        shutil.copytree(entry.parent, project / ".agents/skills/expense-review")
+        found, _ = asyncio.run(asyncio.wait_for(cursor_catalog(executable, project, env), 30))
+        return found
+
+
 def cursor_read(events, project, template, field):
     for event in events:
         if event.get("type") != "tool_call" or event.get("subtype") != "completed":
@@ -110,9 +148,17 @@ def probe_runtime(client, project):
         if cursor:
             found, models = asyncio.run(asyncio.wait_for(cursor_catalog(executable, project, env), 40))
             result["discovered"] = found
-            model = next((m for m in models if re.fullmatch(r"grok[-.][a-z0-9.-]{1,50}", m["modelId"])), None)
+            facts = result["cursor_catalog"] = {"acp_models": len(models)}
+            if not found and not entry.resolve().is_relative_to((project / ".agents/skills").resolve()):
+                facts["external_entry_copy_discovered"] = cursor_copy_control(executable, entry, env)
+            model = choose_grok(models)
+            if not model:
+                models = cursor_cli_models(executable, project, env)
+                facts["cli_models"] = len(models)
+                model = choose_grok(models)
             if not model:
                 raise Prerequisite("grok-unavailable")
+            facts["requested_model"] = model["modelId"]
             command = [executable, "--trust", "--mode", "ask", "--model", model["modelId"],
                        "--print", "--output-format", "stream-json", prompt]
         else:
@@ -121,6 +167,10 @@ def probe_runtime(client, project):
         proc = subprocess.run(command, cwd=project, env=env, capture_output=True, text=True, timeout=120)
         if proc.returncode:
             diagnostic = (proc.stderr + proc.stdout).lower()
+            if any(s in diagnostic for s in ("insufficient balance", "insufficient_quota", "insufficient credits", "payment required")):
+                raise Prerequisite("provider-balance")
+            if "rate_limit_exceeded" in diagnostic or "rate limit reached" in diagnostic:
+                raise Prerequisite("provider-rate-limit")
             if any(s in diagnostic for s in ("unauthorized", "invalid api key", "authentication", "not logged in")):
                 raise Prerequisite("credential")
             if any(s in diagnostic for s in ("connection refused", "failed to connect", "enotfound")):
@@ -129,10 +179,12 @@ def probe_runtime(client, project):
         last = events[-1] if events else {}
         if cursor:
             session_models = [e.get("model") for e in events if e.get("type") == "system" and e.get("subtype") == "init"]
-            if (len(session_models) == 1 and isinstance(session_models[0], str)
-                    and session_models[0].lower().startswith("grok")
-                    and session_models[0] in (model["modelId"], model["name"])):
-                result["model"] = model["modelId"]
+            display = session_models[0] if len(session_models) == 1 else None
+            # The init event exposes the effective display name, including effort variants.
+            if isinstance(display, str) and re.fullmatch(r"grok(?:[- .][a-z0-9 .()_-]{1,60})?", display, re.I):
+                result["model"] = display
+            else:
+                facts["session_model"] = "other" if display else "absent"
             result["tool_value"] = cursor_read(events, project, template, field)
             finished = last.get("type") == "result" and last.get("subtype") == "success" and last.get("is_error") is False
         else:
