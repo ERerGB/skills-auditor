@@ -3,12 +3,11 @@
 Audit and align AI skill definitions across Codex, Cursor, Claude Code, and other workspaces.
 Inspect first, review a plan, approve the exact change, then verify the result.
 
-**Start here:** [Quickstart](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/primary/quickstart/v1)
-· [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1)
-· [Examples](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1)
+## Start here
 
-[Install and start](#install-and-start) · [Try it in chat](#use-it-in-chat)
-· [Trust contract](#trust-contract) · [Documentation](#documentation)
+- [Quickstart](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/primary/quickstart/v1) — run your first audit.
+- [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1) — set up the Skill and CLI for your host.
+- [Examples](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1) — find a workflow for your task.
 
 ![A chat request moves through Plan, Apply, Receipt, and Verify before approved changes reach agent workspaces.](docs/media/skills-auditor-chat-workflow.jpg)
 
@@ -33,6 +32,7 @@ ln -s "$PWD" ~/.agents/skills/skills-auditor
 
 Keep the checkout together so [SKILL.md](SKILL.md) can reach its supporting files. The
 [installation guide](docs/install.md) covers other hosts and installation methods.
+Then [try it in chat](#use-it-in-chat).
 
 ## Use it in chat
 
