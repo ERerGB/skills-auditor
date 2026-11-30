@@ -53,6 +53,8 @@ skills-auditor 是一个本地文件系统工具。其主要风险在于将过�
 [捕获边界](skill-trace.md#目的与当前效果) 和
 [插件信任设置](install.md#审核并信任插件钩子)。
 
+<a id="dependency-review" name="dependency-review"></a>
+
 ## 依赖和许可
 
 运行时使用 Python 标准库，外加声明的 `tomli` 对 Python 3.9/3.10 的兼容依赖。构建工具声明见
