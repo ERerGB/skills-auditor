@@ -3,6 +3,24 @@
 Use the high-level transaction for host integration. The primitive commands below it are for
 diagnosis and maintenance.
 
+## Discover and pin a workspace catalog
+
+With the 0.13.0 client, obtain the HTTPS registry origin and workspace ID from your operator and set `REGISTRY_ORIGIN` and `WORKSPACE`. Enroll on the intended client:
+
+```sh
+skills-audit workspace catalog enroll --origin "$REGISTRY_ORIGIN" --workspace "$WORKSPACE"
+```
+
+Send the displayed credential **digest** to your operator over an existing authenticated channel. Keep the credential file private. Once bound, run the first command below to discover the catalog. Set `SHA256` to the digest you choose. Before planning, register the target project and select the published source IDs in its baseline. Replace `project-a` with its name.
+
+```sh
+skills-audit workspace catalog discover
+skills-audit workspace catalog resolve --pin "$SHA256"
+skills-audit workspace catalog plan project-a --pin "$SHA256" --plan-out reviewed.json
+```
+
+Review `reviewed.json` before deciding whether to apply. [Version-pinned catalog guide](https://github.com/ERerGB/skills-auditor/blob/v0.13.0/docs/workspace-catalog.md)
+
 ## Integrate one source into one host
 
 ```bash

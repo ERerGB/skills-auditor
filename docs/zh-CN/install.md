@@ -1,20 +1,22 @@
 # 安装 Skills Auditor
 
+本指南使用稳定版 **0.13.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.13.0.md)。
+
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
 
-## 用 pipx 从 GitHub 安装
+## 用 pipx 安装 GitHub 发布的 wheel
 
 要在全局使用 CLI，同时让它独立于项目环境，请运行：
 
 ```bash
-pipx install git+https://github.com/ERerGB/skills-auditor.git
+pipx install https://github.com/ERerGB/skills-auditor/releases/download/v0.13.0/skills_auditor-0.13.0-py3-none-any.whl
 skills-audit --version
 ```
 
 ## 使用虚拟环境
 
 ```bash
-git clone https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.13.0 --depth 1 https://github.com/ERerGB/skills-auditor.git
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -124,7 +126,7 @@ skills-audit skill-trace enable
 ## 升级 CLI
 
 ```bash
-pipx upgrade skills-auditor
+pipx install --force https://github.com/ERerGB/skills-auditor/releases/download/v0.13.0/skills_auditor-0.13.0-py3-none-any.whl
 ```
 
 从 Git URL 安装时，若环境无法自动解析升级版本，请指定所需的标签或提交重新安装。
