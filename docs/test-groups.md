@@ -52,5 +52,6 @@ python3 scripts/run_test_group.py cross-ai --client cursor-grok --wheel "$WHEEL"
 
 Cursor CLI `2026.11.22-e9042b2` 与 DSH `0.2.2-rc.5` 已分别在干净的 staging 容器启动。两个收据各通过 7 项，包括相同的 wheel、发布包、两项订阅及清理。首次执行时两项专用模型凭据均未绑定。
 
-
 配置专用凭据后，Cursor CLI 在真实项目中请求 `grok-4.7-low`，会话回报 `Grok 4.7 256K Low`，Read 工具读回 `review_field=EXPENSE-QA-7341`，进程正常结束。11 项检查中 10 项通过。未通过的是原生目录发现：安装的 Skill 是指向目录外的符号链接，ACP 没有列出它。在另一干净项目将同一份 Skill 作为普通目录放入同一位置，ACP 成功列出。收据的 `directory` 始终取自候选 wheel 的真实安装。
+
+DSH `0.2.2-rc.5` 在独立容器通过 10/10。原生 `skill` 工具加载了候选客户端实际安装的报销入口，`read` 工具读回合成模板字段，进程正常结束。DSH 与 Cursor 两次最终验收各撤销 1 个临时身份、销毁 1 个容器，清理后的临时数据库行数均为 0。
