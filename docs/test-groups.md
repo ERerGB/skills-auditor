@@ -55,3 +55,8 @@ Cursor CLI `2026.11.22-e9042b2` 与 DSH `0.2.2-rc.5` 已分别在干净的 stagi
 配置专用凭据后，Cursor CLI 在真实项目中请求 `grok-4.7-low`，会话回报 `Grok 4.7 256K Low`，Read 工具读回 `review_field=EXPENSE-QA-7341`，进程正常结束。11 项检查中 10 项通过。未通过的是原生目录发现：安装的 Skill 是指向目录外的符号链接，ACP 没有列出它。在另一干净项目将同一份 Skill 作为普通目录放入同一位置，ACP 成功列出。收据的 `directory` 始终取自候选 wheel 的真实安装。
 
 DSH `0.2.2-rc.5` 在独立容器通过 10/10。原生 `skill` 工具加载了候选客户端实际安装的报销入口，`read` 工具读回合成模板字段，进程正常结束。DSH 与 Cursor 两次最终验收各撤销 1 个临时身份、销毁 1 个容器，清理后的临时数据库行数均为 0。
+
+
+### Cursor 原生发现修复后复测
+
+使用客户端提交 `4f3905f` 的候选 wheel 和服务端测试执行器提交 `f0626b2`。共享目录的项目声明设置 `cursor_shared_discovery` 为 true。沿用同一报销发布包和两项订阅，Cursor 原生目录列出报销入口，Grok 4.7 256K Low 通过 Read 工具读回模板字段。11 项通过，临时数据库行数归零，测试凭据已撤销，容器已销毁。[脱敏验收收据](test-group-cursor-staging.example.json)
