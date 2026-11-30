@@ -207,9 +207,13 @@ class Manager:
     def get_skill(self, skill_id):
         return self._get("skill", skill_id)["data"]
 
-    def protocol_relations(self, version_id, *, claude_code=False):
+    def protocol_relations(self, version_id, *, claude_code=False, resources=None):
         """Reconstruct declarations from one retained, verified package version."""
         from ..protocol import inspect_document
+        from ..protocol_resources import HOSTS, inspect_resources
+
+        if resources is not None and (claude_code or resources not in HOSTS):
+            raise ValueError("Select one protocol for the retained Skill entry.")
 
         with locked_paths([self.state_root / "registry"]):
             self._state_safety()
@@ -222,8 +226,11 @@ class Manager:
                 raise LifecycleError("snapshot_invalid_descriptor", "Version identity does not match its snapshot and entrypoint.")
             verify_snapshot(snapshot)
             entry = Path(_entrypoint(version.get("entrypoint", "."))) / "SKILL.md"
-            report = inspect_document(Path(snapshot["path"]) / entry,
-                                      "claude-skill" if claude_code else "skill")
+            path = Path(snapshot["path"]) / entry
+            if resources:
+                report = inspect_resources(path, resources)
+            else:
+                report = inspect_document(path, "claude-skill" if claude_code else "skill")
             report["source"].update(file=str(entry), version_id=version_id, skill_id=version["skill_id"])
             return report
 

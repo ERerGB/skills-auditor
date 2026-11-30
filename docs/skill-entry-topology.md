@@ -16,6 +16,8 @@ flowchart TD
 
 后三条线表示作者可以写出的引用。一份 Skill 可以只有入口文件。资源文件是否存在需要核对目标路径，任务是否读过它需要运行证据。规范推荐用 `references/`、`scripts/`、`assets/` 组织这些文件。[Agent Skills 基础规范](https://agentskills.io/specification#file-references)
 
+四个宿主对同一条模板引用的处理，以及哪些声明能从各自的入口中读出，见[单入口资源协议对照](skill-resource-protocols.md)。
+
 ## 围绕 Discover 的连接
 
 实线表示当前仓库原文可核对。虚线表示还需要其他证据：标「可选」的节点要看宿主配置，标「待观察」的节点要看对应任务的记录。每条线只表达箭头上的那个动作。

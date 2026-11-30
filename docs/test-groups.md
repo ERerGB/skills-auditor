@@ -10,7 +10,7 @@
 
 ## 输入与命令
 
-选择含 PR #48 依赖预检的候选 wheel。准备好该 wheel 的 Python 运行依赖。单入口发布门禁还使用私库 `codex/release-dependency-index` 的 SQLite schema 和发布函数；云端两组使用基于该分支的 #49 私有执行器。将 `WHEEL` 和 `REGISTRY` 指向选定的 wheel 文件和对应私库检出目录。合成的[报销入口](../scripts/test_groups/fixture/expense-review/SKILL.md)及其同级子 Skill 随本仓库提供。
+单入口组选择同时含 PR #48 依赖预检和四种资源适配器的候选 wheel。准备好该 wheel 的 Python 运行依赖。单入口发布门禁还使用私库 `codex/release-dependency-index` 的 SQLite schema 和发布函数；云端两组使用基于该分支的 #49 私有执行器。将 `WHEEL` 和 `REGISTRY` 指向选定的 wheel 文件和对应私库检出目录。合成的[报销入口](../scripts/test_groups/fixture/expense-review/SKILL.md)及其同级子 Skill 随本仓库提供。
 
 ```sh
 python3 scripts/run_test_group.py single-entry --wheel "$WHEEL" --registry "$REGISTRY"
@@ -26,6 +26,8 @@ python3 scripts/run_test_group.py cross-ai --client cursor-grok --wheel "$WHEEL"
 ```
 
 单入口组离线运行，在临时目录中创建项目、候选版本和 SQLite 数据库。用同一组命令可独立重跑。云端控制器使用 Python 3.12。执行器的位置、staging 配置、原始日志和清理命令见私库的 `staging/groups/README.md`。跨环境首先复现既有测试账号的发布项与双容器状态表，收据中的摘要取自该发布项。CI 的 Ubuntu/macOS 安装包回归另见[安装包 E2E](ci.md#installed-cli-e2e-gate)。
+
+单入口组还会用四个宿主的资源规则检查恢复后的报销模板，再在临时副本中模拟缺少模板、限定适用文件、声明工具和关闭调用。DSH 的 URL 和提供方自管资源也各检查一次。29 项期望值与实测值见[单入口资源协议收据](test-group-host-resources.example.json)。[四家官方规则对照](skill-resource-protocols.md)
 
 ## 如何读失败
 

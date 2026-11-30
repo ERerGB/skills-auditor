@@ -164,3 +164,56 @@ def run_offline(report, root, registry):
         policy.write_text("Current synthetic policy")
         report.check("restore-with-current-policy", "completed", lambda: apply(restored))
         report.check("restored-template", (FIXTURE / TEMPLATE).read_text(), (active.parent / "assets/expense.txt").read_text())
+        check_resource_protocols(report, root, active)
+
+
+def check_resource_protocols(report, root, installed):
+    from skills_auditor.protocol_resources import inspect_resources
+
+    hosts = ("codex", "cursor", "dsh", "grok-build")
+    target = "assets/expense.txt"
+    for host in hosts:
+        report.scenario, report.step = host, "inspect-restored-entry"
+        facts = inspect_resources(installed, host)
+        report.check("restored-entry-template", [[target, "file", "references"]],
+                     [[r["target"], r["status"], r["relation"]] for r in facts["resources"]])
+
+    # Keep the pinned release fixture identical across the three maintenance groups.
+    folder = root / "host-rules" / "expense-review"
+    report.scenario, report.step = "project-copy", "prepare-variant"
+    (folder / "assets").mkdir(parents=True)
+    entry = folder / "SKILL.md"
+    entry.write_text(installed.read_text().replace("name: expense-review\n", (
+        'name: expense-review\npaths: ["claims/**"]\nuser-invocable: false\n')))
+    (folder / "agents").mkdir()
+    (folder / "assets/icon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+    (folder / "agents/openai.yaml").write_text(
+        "interface:\n  icon_small: ./assets/icon.svg\npolicy:\n  allow_implicit_invocation: false\n"
+        "dependencies:\n  tools:\n    - type: mcp\n      value: expense-docs\n")
+    expected = {
+        "codex": dict(model=False, user=True, scope=[], tools=["expense-docs"], icons=["file"]),
+        "cursor": dict(model=True, user=True, scope=["claims/**"], tools=[], icons=[]),
+        "dsh": dict(model=True, user=False, scope=[], tools=[], icons=[]),
+        "grok-build": dict(model=False, user=False, scope=["claims/**"], tools=[], icons=[]),
+    }
+    for host in hosts:
+        report.scenario, report.step = host, "inspect-project-copy"
+        facts = inspect_resources(entry, host)
+        report.check("missing-template", ["missing"], [r["status"] for r in facts["resources"] if r["target"] == target])
+        report.check("project-resource-rules", expected[host], {
+            **facts["invocation"], "scope": facts["file_scope"], "tools": [t["value"] for t in facts["tools"]],
+            "icons": [r["status"] for r in facts["resources"] if r["relation"] == "ui-asset"],
+        })
+
+    report.scenario, report.step = "dsh-provider", "inspect-definition"
+    definition = root / "definition.json"
+    for kind, key, value in (("url", "url", "https://example.invalid/forms/"),
+                             ("opaque", "description", "expense archive")):
+        definition.write_text(json.dumps({
+            "name": "expense-review", "content": entry.read_text().split("---\n", 2)[2],
+            "invocation": {"modelInvocable": True, "userInvocable": True},
+            "resourceBase": {"kind": kind, key: value},
+        }))
+        facts = inspect_resources(definition, "dsh-definition")
+        report.check(kind + "-template", [{"kind": kind, "value": value}, target, "declared"],
+                     [facts["resource_base"], facts["resources"][0]["target"], facts["resources"][0]["status"]])

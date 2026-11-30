@@ -1,0 +1,464 @@
+{
+  "group": "single-entry",
+  "run_id": "6ded4fd41a4a4839acbd5df88b18c483",
+  "started_at": "2026-11-30T13:35:29.879860+00:00",
+  "wheel_sha256": "b1d3f93b62df655d2ff0c4e8af605fe2de8cb776b1a8892a9ebf61aed888155a",
+  "skill_sha256": "00a0290505fa0aeede0606d47aa0f9d2319286b204d0ae5975cce9db519b8712",
+  "ai_versions": {},
+  "checks": [
+    {
+      "scenario": "release",
+      "step": "nodes",
+      "expected": {
+        "expense-review": "00000000-0000-0000-0000-000000000001",
+        "invoice-check": "00000000-0000-0000-0000-000000000002"
+      },
+      "observed": {
+        "expense-review": "00000000-0000-0000-0000-000000000001",
+        "invoice-check": "00000000-0000-0000-0000-000000000002"
+      },
+      "status": "passed"
+    },
+    {
+      "scenario": "release",
+      "step": "edges",
+      "expected": {
+        "填写报销单": [
+          "file",
+          "expense-review/assets/expense.txt",
+          1,
+          "ready"
+        ],
+        "核对发票": [
+          "skill",
+          "00000000-0000-0000-0000-000000000002",
+          1,
+          "ready"
+        ],
+        "检查报销制度": [
+          "project-file",
+          "policy",
+          1,
+          "check-in-project"
+        ],
+        "选读说明": [
+          "file",
+          "expense-review/faq.txt",
+          0,
+          "missing"
+        ]
+      },
+      "observed": {
+        "填写报销单": [
+          "file",
+          "expense-review/assets/expense.txt",
+          1,
+          "ready"
+        ],
+        "核对发票": [
+          "skill",
+          "00000000-0000-0000-0000-000000000002",
+          1,
+          "ready"
+        ],
+        "检查报销制度": [
+          "project-file",
+          "policy",
+          1,
+          "check-in-project"
+        ],
+        "选读说明": [
+          "file",
+          "expense-review/faq.txt",
+          0,
+          "missing"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-template",
+      "step": "bind-rejects-required-dependency",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-template",
+      "step": "promotion-blocked",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-child",
+      "step": "bind-rejects-required-dependency",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-child",
+      "step": "promotion-blocked",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "history",
+      "step": "reverse-template-lookup",
+      "expected": [
+        [
+          "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f",
+          "00000000-0000-0000-0000-000000000001"
+        ]
+      ],
+      "observed": [
+        [
+          "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f",
+          "00000000-0000-0000-0000-000000000001"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "install-without-policy",
+      "expected": [
+        "blocked",
+        [
+          "检查报销制度"
+        ]
+      ],
+      "observed": [
+        "blocked",
+        [
+          "检查报销制度"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "install-original",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "install-replacement",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "resolve-promoted-version",
+      "expected": [
+        "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f",
+        "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f"
+      ],
+      "observed": [
+        "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f",
+        "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "restore-without-current-policy",
+      "expected": [
+        "blocked",
+        [
+          "检查报销制度"
+        ]
+      ],
+      "observed": [
+        "blocked",
+        [
+          "检查报销制度"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "replacement-still-active",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "restore-with-current-policy",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "restored-template",
+      "expected": "review_field=EXPENSE-QA-7341\n",
+      "observed": "review_field=EXPENSE-QA-7341\n",
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "restored-entry-template",
+      "expected": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "observed": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor",
+      "step": "restored-entry-template",
+      "expected": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "observed": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh",
+      "step": "restored-entry-template",
+      "expected": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "observed": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "grok-build",
+      "step": "restored-entry-template",
+      "expected": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "observed": [
+        [
+          "assets/expense.txt",
+          "file",
+          "references"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "missing-template",
+      "expected": [
+        "missing"
+      ],
+      "observed": [
+        "missing"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "project-resource-rules",
+      "expected": {
+        "model": false,
+        "user": true,
+        "scope": [],
+        "tools": [
+          "expense-docs"
+        ],
+        "icons": [
+          "file"
+        ]
+      },
+      "observed": {
+        "model": false,
+        "user": true,
+        "scope": [],
+        "tools": [
+          "expense-docs"
+        ],
+        "icons": [
+          "file"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor",
+      "step": "missing-template",
+      "expected": [
+        "missing"
+      ],
+      "observed": [
+        "missing"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor",
+      "step": "project-resource-rules",
+      "expected": {
+        "model": true,
+        "user": true,
+        "scope": [
+          "claims/**"
+        ],
+        "tools": [],
+        "icons": []
+      },
+      "observed": {
+        "model": true,
+        "user": true,
+        "scope": [
+          "claims/**"
+        ],
+        "tools": [],
+        "icons": []
+      },
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh",
+      "step": "missing-template",
+      "expected": [
+        "missing"
+      ],
+      "observed": [
+        "missing"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh",
+      "step": "project-resource-rules",
+      "expected": {
+        "model": true,
+        "user": false,
+        "scope": [],
+        "tools": [],
+        "icons": []
+      },
+      "observed": {
+        "model": true,
+        "user": false,
+        "scope": [],
+        "tools": [],
+        "icons": []
+      },
+      "status": "passed"
+    },
+    {
+      "scenario": "grok-build",
+      "step": "missing-template",
+      "expected": [
+        "missing"
+      ],
+      "observed": [
+        "missing"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "grok-build",
+      "step": "project-resource-rules",
+      "expected": {
+        "model": false,
+        "user": false,
+        "scope": [
+          "claims/**"
+        ],
+        "tools": [],
+        "icons": []
+      },
+      "observed": {
+        "model": false,
+        "user": false,
+        "scope": [
+          "claims/**"
+        ],
+        "tools": [],
+        "icons": []
+      },
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh-provider",
+      "step": "url-template",
+      "expected": [
+        {
+          "kind": "url",
+          "value": "https://example.invalid/forms/"
+        },
+        "assets/expense.txt",
+        "declared"
+      ],
+      "observed": [
+        {
+          "kind": "url",
+          "value": "https://example.invalid/forms/"
+        },
+        "assets/expense.txt",
+        "declared"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh-provider",
+      "step": "opaque-template",
+      "expected": [
+        {
+          "kind": "opaque",
+          "value": "expense archive"
+        },
+        "assets/expense.txt",
+        "declared"
+      ],
+      "observed": [
+        {
+          "kind": "opaque",
+          "value": "expense archive"
+        },
+        "assets/expense.txt",
+        "declared"
+      ],
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "original_release_sha256": "f4ed55d153ac37af18c794392a86255e9fe1b04b011fbb2ec4a159981c96768f",
+  "updated_release_sha256": "ad3c8b523438b3ced1f0afea02e9e4cdc45756a25427a926fd78107d987d48fe"
+}

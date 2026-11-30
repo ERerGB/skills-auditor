@@ -94,6 +94,8 @@ def main():
             with zipfile.ZipFile(wheel) as package:
                 if "skills_auditor/workspace/dependencies.py" not in package.namelist():
                     raise Unverified("candidate requires PR #48")
+                if args.group == "single-entry" and "skills_auditor/protocol_resources.py" not in package.namelist():
+                    raise Unverified("candidate requires single-entry resource protocol support")
             report.data["wheel_sha256"] = hashlib.sha256(wheel.read_bytes()).hexdigest()
             sys.path.insert(0, str(wheel))
             if args.group != "cross-environment":
