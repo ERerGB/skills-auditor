@@ -24,14 +24,14 @@ class Mismatch(Exception):
 
 
 class Report:
-    def __init__(self, group):
+    def __init__(self, group, client=None):
         self.data = dict(group=group, run_id=uuid.uuid4().hex,
                          started_at=datetime.now(timezone.utc).isoformat(),
                          wheel_sha256=None, skill_sha256=None, ai_versions={}, checks=[])
         self.path = None
         if group in ("cross-ai", "cross-environment"):
             clients = ["codex", "claude-code"] if group == "cross-ai" else ["codex"]
-            self.data["ai_versions"] = dict.fromkeys(clients)
+            self.data["ai_versions"] = dict.fromkeys([client] if client else clients)
         self.scenario = "inputs"
         self.step = "load-candidate"
 
@@ -62,9 +62,12 @@ def main():
     parser.add_argument("--wheel", type=Path)
     parser.add_argument("--registry", type=Path, help="Private registry checkout")
     parser.add_argument("--output", type=Path, default=Path(".skills-auditor-local/test-groups"))
+    parser.add_argument("--client", choices=("dsh", "cursor-grok"), help="Run one additional cross-ai runtime")
     args = parser.parse_args()
+    if args.client and args.group != "cross-ai":
+        parser.error("--client requires cross-ai")
     os.umask(0o077)
-    report = Report(args.group)
+    report = Report(args.group, args.client)
     folder = args.output.resolve() / report.data["run_id"]
     folder.mkdir(parents=True, exist_ok=False)
     report.path = folder / "receipt.json"
@@ -109,8 +112,10 @@ def main():
                 if not registry or not (registry / "staging/groups/group_runner.py").is_file():
                     raise Unverified("private staging group runner unavailable")
                 sys.path.insert(1, str(registry / "staging/groups"))
-                from group_runner import run_group
-                run_group(report, wheel, FIXTURE, Unverified)
+                import group_runner
+                if args.client and args.client not in getattr(group_runner, "OPTIONAL_AI_CLIENTS", ()):
+                    raise Unverified("selected client requires updated private group runner")
+                group_runner.run_group(report, wheel, FIXTURE, Unverified)
     except Mismatch:
         pass
     except Unverified as exc:

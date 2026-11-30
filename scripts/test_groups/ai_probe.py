@@ -58,6 +58,12 @@ def evidence(client, events, project, template, field):
 
 
 def probe(client, project, event_dir):
+    if client in ("cursor-grok", "dsh"):
+        if __package__:
+            from .runtime_probes import probe_runtime
+        else:
+            from runtime_probes import probe_runtime
+        return probe_runtime(client, project)
     from skills_auditor.workspace.directory import _codex_entries
 
     executable = shutil.which("claude" if client == "claude-code" else "codex")

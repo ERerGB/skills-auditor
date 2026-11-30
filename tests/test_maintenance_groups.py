@@ -1,11 +1,13 @@
 """Evidence for a tool read must come from the successful read of this template."""
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from subprocess import CompletedProcess
 
 from scripts.test_groups.ai_probe import evidence, probe
+from scripts.test_groups.runtime_probes import cursor_read, dsh_evidence, probe_runtime
 
 
 class ExpenseReadEvidence(unittest.TestCase):
@@ -64,3 +66,52 @@ class ExpenseReadEvidence(unittest.TestCase):
                 self.assertEqual(result["unavailable"], reason)
                 self.assertFalse(result["completed"])
                 self.assertIsNone(result["tool_value"])
+
+    def test_cursor_requires_completed_read_of_installed_template(self):
+        def read(path, value):
+            return dict(type="tool_call", subtype="completed", tool_call={
+                "readToolCall": dict(args={"path": str(path)}, result={"success": {"content": value}})})
+        valid = read(self.template, self.field)
+        self.assertEqual(cursor_read([valid], self.project, self.template, self.field), self.field)
+        for event in (dict(valid, subtype="started"), read(self.project / "other", self.field),
+                      read(self.template, "wrong"), dict(type="result", result=self.field)):
+            self.assertIsNone(cursor_read([event], self.project, self.template, self.field))
+
+    def test_dsh_requires_native_skill_and_correlated_read(self):
+        entry = self.project / "SKILL.md"
+        entry.write_text("---\nname: expense-review\n---\nUse the template.")
+        load = dict(type="tool_call", callId="s", tool="skill", input={"name": "expense-review"})
+        read = dict(type="tool_call", callId="r", tool="read", input={"file_path": str(self.template)})
+        loaded = dict(type="tool_result", callId="s", status="completed",
+                      result='<skill_content name="expense-review">Use the template.</skill_content>')
+        value = dict(type="tool_result", callId="r", status="completed", result="1: " + self.field)
+        def check(events):
+            return dsh_evidence(events, self.project, entry, self.template, self.field)
+        self.assertEqual(check([load, loaded, read, value]), (True, self.field))
+        self.assertEqual(check([load, value, read, loaded]), (True, None))
+        self.assertEqual(check([read, dict(value, status="error")]), (False, None))
+        self.assertEqual(check([load, dict(loaded, result="expense-review"), value]), (False, None))
+
+    def test_cursor_checks_actual_model_and_never_falls_back(self):
+        entry = self.project / ".agents/skills/expense-review/assets/expense.txt"
+        entry.parent.mkdir(parents=True)
+        entry.write_text(self.field)
+        available = [{"modelId": "grok-test", "name": "Grok Test"}]
+        cases = [(available, "Grok Test", "grok-test"), (available, "Auto", None), ([], None, None)]
+        for catalog, observed, expected in cases:
+            events = [dict(type="system", subtype="init", model=observed),
+                      dict(type="result", subtype="success", is_error=False)]
+            with self.subTest(observed=observed), patch("shutil.which", return_value="cursor-agent"), \
+                    patch.dict("os.environ", CURSOR_API_KEY="test"), \
+                    patch("subprocess.check_output", return_value="2026.11.22-test"), \
+                    patch("scripts.test_groups.runtime_probes.cursor_catalog", new_callable=AsyncMock,
+                          return_value=(True, catalog)), \
+                    patch("subprocess.run", return_value=CompletedProcess([], 0, "\n".join(map(json.dumps, events)), "")) as run:
+                result = probe_runtime("cursor-grok", self.project)
+                self.assertEqual(result.get("model"), expected)
+                if catalog:
+                    command = run.call_args.args[0]
+                    self.assertEqual(command[command.index("--model") + 1], "grok-test")
+                else:
+                    run.assert_not_called()
+                    self.assertEqual(result["unavailable"], "grok-unavailable")
