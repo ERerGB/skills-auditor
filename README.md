@@ -97,6 +97,14 @@ versioned guides in this repository:
 
 - **Use:** [Troubleshooting](docs/troubleshooting.md) · [Multiple workspaces](docs/workspace-management.md) · [Alternatives](docs/alternatives.md)
 - **Integrate:** [Skill contract and API](docs/skill-contract.md) · [Integration contract](docs/integration-contract.md) · [CI and automation](docs/ci.md) · [Vendir](docs/vendir-integration.md)
-- **Maintain:** [Releasing](docs/releasing.md) · [MIT License](LICENSE)
+- **Maintain:** [Releasing](docs/releasing.md)
 
 Requires Python 3.9 or later.
+
+## License
+
+The [Skills Auditor Source-Available License 1.0](LICENSE) permits personal use
+and use within an organization, including commercial use. Sharing original or
+modified copies outside that scope requires prior written permission from the
+applicable copyright holders. Material previously released under MIT remains
+available under MIT.

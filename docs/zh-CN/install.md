@@ -133,4 +133,4 @@ pipx install --force https://github.com/ERerGB/skills-auditor/releases/download/
 
 ## 核验包内容
 
-发布版本以 `skills_auditor/_version.py` 为准。构建产物包含 MIT [许可证](../../LICENSE)、文档、配置示例和带版本的 JSON Schema。维护者可运行[完整的发布检查（英文）](../releasing.md)。
+发布版本以 `skills_auditor/_version.py` 为准。构建产物包含[项目许可证](../../LICENSE)、文档、配置示例和带版本的 JSON Schema。维护者可运行[完整的发布检查（英文）](../releasing.md)。

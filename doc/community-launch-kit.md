@@ -83,12 +83,12 @@ Recommended communities (pick relevant ones):
 
 Suggested title:
 
-- `Open-source tool to audit and sync local AI skill folders (dry-run first)`
+- `Tool to audit and sync local AI skill folders (dry-run first)`
 
 Post body:
 
 ```md
-I just open-sourced `skills-auditor`:
+I built `skills-auditor` to keep my local AI skill folders in sync.
 https://github.com/ERerGB/skills-auditor
 
 It audits and syncs local skill directories (like `~/.cursor/skills`) and focuses on safety:
@@ -110,7 +110,7 @@ Would this be useful for your workflow? What checks should be added next?
 Tweet draft:
 
 ```text
-Open-sourced skills-auditor: a dry-run-first tool to audit + sync local AI skill folders.
+Skills-auditor audits and syncs local AI skill folders with a dry run first.
 
 It catches broken symlinks, local drift, and can safely relink to canonical sources.
 

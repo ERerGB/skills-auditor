@@ -179,5 +179,5 @@ resolve upgrades automatically.
 ## Verify package contents
 
 The release version has one source of truth in `skills_auditor/_version.py`. Distribution builds
-include the MIT [`LICENSE`](../LICENSE), documentation, configuration examples, and versioned JSON
+include the project [`LICENSE`](../LICENSE), documentation, configuration examples, and versioned JSON
 Schemas. Maintainers can run the complete [release gate](releasing.md).
