@@ -168,10 +168,10 @@ If you are operating the product, start with:
 
 | Need | Read |
 | --- | --- |
-| Install or run a first proof | [Getting started](docs/getting-started.md) · [Installation](docs/install.md) |
+| Install or run a first proof | [Getting started](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/primary/quickstart/v1) · [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1) |
 | Set up and operate optional Skill Trace | [Install and trust](docs/install.md#optional-skill-trace-plugin) · [Purpose, controls, and health](docs/skill-trace.md) |
 | Preserve capture diagnostics for investigation | [Record, attach, and investigate](docs/skill-trace.md#explicit-managed-diagnostic-records) |
-| Find task-oriented examples | [Examples and recipes](docs/examples.md) |
+| Find task-oriented examples | [Examples and recipes](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1) |
 | Recover from a failed run | [Troubleshooting](docs/troubleshooting.md) |
 | Review the security boundary | [Security and dependency review](docs/security.md) |
 
