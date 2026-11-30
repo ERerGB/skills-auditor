@@ -1,5 +1,7 @@
 # Skill contract and API reference
 
+The integration, approval, verification and recovery workflows below apply to **stable 0.13.0**. The final section describes protocol inspection in the 0.14 development build.
+
 The root [`SKILL.md`](../SKILL.md) is the plan-first agent entry. The CLI and the agent skill now
 share one write rule: changing a skill definition or install root requires explicit apply
 authorization.
@@ -123,4 +125,6 @@ as `trace` resources. `ledger-check` updates the ledger's `checks` block.
 
 ## Inspect protocol relationships
 
-`skills-audit protocol SKILL.md` prints a versioned JSON report. Select a host format explicitly with `--kind`. To inspect the declarations of an installed or historical version, use `skills-audit lifecycle --project-root PROJECT protocol VERSION_ID`. See the [protocol research and evidence contract](skill-entry-topology.md#可执行的关系报告) and the [report schema](../skills_auditor/schemas/protocol-relations-v1.schema.json).
+> **0.14.0.dev0 only.** The 0.13.0 distribution has neither the top-level nor the lifecycle `protocol` command.
+
+`skills-audit protocol SKILL.md` prints a versioned JSON report. Select a host format explicitly with `--kind`. To inspect the declarations of an installed or historical version, use `skills-audit lifecycle --project-root PROJECT protocol VERSION_ID`. See the [protocol research and evidence contract](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/skill-entry-topology.md#可执行的关系报告) and the [report schema](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/skills_auditor/schemas/protocol-relations-v1.schema.json).

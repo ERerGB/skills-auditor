@@ -4,6 +4,8 @@ Manage your skills across AIs, projects and teams
 
 ## Start here
 
+Documentation: [English](https://docs.skilltrace.workers.dev/) · [简体中文](https://docs.skilltrace.workers.dev/zh-cn/) · [中文快速开始](https://docs.skilltrace.workers.dev/zh-cn/docs/getting-started#quickstart)
+
 - [Quickstart](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/primary/quickstart/v1) — run your first audit.
 - [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1) — set up the Skill and CLI for your host.
 - [Examples](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1) — find a workflow for your task.
@@ -35,7 +37,7 @@ workspace or recipient, then review the proposed destination before anything is 
 Install the CLI from the checkout:
 
 ```bash
-git clone https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.13.0 --depth 1 https://github.com/ERerGB/skills-auditor.git
 cd skills-auditor
 pipx install .
 skills-audit --version

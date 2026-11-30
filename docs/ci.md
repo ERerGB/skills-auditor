@@ -25,7 +25,7 @@ python3 -m build
 python3 scripts/run_artifact_tests.py smoke dist
 ```
 
-The runner creates a disposable virtual environment, installs the wheel without dependencies,
+The runner creates a disposable virtual environment, installs the wheel and its declared dependencies for the active Python version,
 copies the smoke suite outside the checkout, removes `PYTHONPATH` and `PYTHONHOME`, then checks the
 installed import, version, help text, module entry point, and `skills-audit` console script. A
 directory argument must contain exactly one `skills_auditor-*.whl`; pass an exact wheel path when a
