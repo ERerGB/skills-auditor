@@ -4,11 +4,11 @@ Manage your skills across AIs, projects and teams
 
 ## Start here
 
-Documentation preview: [English](https://docs-bilingual-review.skilltrace.workers.dev/) · [简体中文](https://docs-bilingual-review.skilltrace.workers.dev/zh-cn/) · [中文快速开始](https://docs-bilingual-review.skilltrace.workers.dev/zh-cn/docs/getting-started#quickstart)
+Documentation: [English](https://docs.skilltrace.workers.dev/) · [简体中文](https://docs.skilltrace.workers.dev/zh-cn/) · [中文快速开始](https://docs.skilltrace.workers.dev/zh-cn/docs/getting-started#quickstart)
 
-- [Quickstart](https://docs-bilingual-review.skilltrace.workers.dev/docs/getting-started#quickstart) — run your first audit.
-- [Installation](https://docs-bilingual-review.skilltrace.workers.dev/docs/install) — set up the Skill and CLI for your host.
-- [Examples](https://docs-bilingual-review.skilltrace.workers.dev/docs/examples) — find a workflow for your task.
+- [Quickstart](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/primary/quickstart/v1) — run your first audit.
+- [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1) — set up the Skill and CLI for your host.
+- [Examples](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1) — find a workflow for your task.
 
 ![Three things to ask in chat: can I use this skill as is, how can I move it to my DeepSeek workspace, and how can I share skills with Tom?](docs/media/chat-starters.png)
 
@@ -92,7 +92,7 @@ capture controls, and diagnostic evidence, see the [Skill Trace guide](docs/skil
 
 ## Documentation
 
-Browse the [official product documentation](https://docs-bilingual-review.skilltrace.workers.dev/), or use the
+Browse the [official product documentation](https://docs.skilltrace.workers.dev/), or use the
 versioned guides in this repository:
 
 - **Use:** [Troubleshooting](docs/troubleshooting.md) · [Multiple workspaces](docs/workspace-management.md) · [Alternatives](docs/alternatives.md)
