@@ -59,12 +59,12 @@ skills-audit integrate \
 skills-audit integrate
 ```
 
-自动执行应用步骤前，请阅读[集成协议（英文）](../integration-contract.md)。
+自动执行应用步骤前，请阅读[集成协议](integration-contract.md)。
 
 ## 接下来读什么
 
 - [安装](install.md)
 - [示例](examples.md)
-- [可选的运行采集、控制与健康检查（英文）](../skill-trace.md)
-- [CI 与机器可读的 JSON（英文）](../ci.md)
-- [故障排查（英文）](../troubleshooting.md)
+- [可选的运行采集、控制与健康检查](skill-trace.md)
+- [CI 与机器可读的 JSON](ci.md)
+- [故障排查](troubleshooting.md)
