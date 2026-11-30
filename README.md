@@ -1,7 +1,6 @@
 # skills-auditor
 
-Audit and align AI skill definitions across Codex, Cursor, Claude Code, and other workspaces.
-Inspect first, review a plan, approve the exact change, then verify the result.
+Manage your skills across AIs, projects and teams
 
 ## Start here
 
@@ -9,7 +8,27 @@ Inspect first, review a plan, approve the exact change, then verify the result.
 - [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1) — set up the Skill and CLI for your host.
 - [Examples](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1) — find a workflow for your task.
 
-![A chat request moves through Plan, Apply, Receipt, and Verify before approved changes reach agent workspaces.](docs/media/skills-auditor-chat-workflow.jpg)
+![Three things to ask in chat: can I use this skill as is, how can I move it to my DeepSeek workspace, and how can I share skills with Tom?](docs/media/chat-starters.png)
+
+<details>
+<summary>Copy a conversation starter</summary>
+
+```text
+/skills-auditor Can I use this as is, or does it need a few changes?
+```
+
+```text
+@SkillTrace, help me move my skill to @DeepSeek.
+```
+
+```text
+@SkillTrace, help me share these skills with @Tom.
+```
+
+Use these as prompts in your agent's chat. Replace the example mentions with your own
+workspace or recipient, then review the proposed destination before anything is shared.
+
+</details>
 
 ## Install and start
 
