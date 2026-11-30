@@ -113,9 +113,12 @@ def probe(client, project, event_dir):
         if not result["completed"]:
             err.seek(0)
             diagnostic = (err.read() + raw).lower()
-            if any(marker in diagnostic for marker in ("unauthorized", "invalid api key", "authentication_error",
+            if any(marker in diagnostic for marker in ("unauthorized", "invalid api key", "invalid x-api-key", "authentication_error",
                                                         "not logged in", "401 unauthorized")):
                 result["unavailable"] = "credential"
+            elif client == "claude-code" and ("anthropic-workspace-id" in diagnostic
+                                             or "not scoped to a workspace" in diagnostic):
+                result["unavailable"] = "workspace-scope"
             elif any(marker in diagnostic for marker in ("error sending request", "connection error", "connection refused",
                                                          "failed to connect", "temporary failure in name resolution")):
                 result["unavailable"] = "network"

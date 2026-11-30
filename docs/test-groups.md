@@ -40,5 +40,5 @@ python3 scripts/run_test_group.py cross-environment --wheel "$WHEEL" --registry 
 | 范围 | 实际观察 |
 | --- | --- |
 | 跨环境 | Cloudflare Containers 分别运行兄弟项目、订阅和项目来源三个场景。双容器历史检查器重新核对 34 行全部通过。三次清理各销毁 2 个容器，6 个旧凭据全部返回 401，每次临时数据库行数均为 0。 |
-| 跨 AI | 真实容器中，两个干净项目安装了同一候选 wheel、同一发布摘要和两项相同订阅。Codex 0.170.0 原生目录发现了报销入口，Claude Code 2.1.332 返回了版本。8 项通过，5 项因缺少 staging 专用模型凭据标记为 `unverified`，包括两个工具读取。 |
+| 跨 AI | 两个干净项目安装同一候选 wheel 和发布包，订阅相同的两项 Skill。Codex 0.170.0 和 Claude Code 2.1.332 均从原生目录发现报销入口，分别通过只读 shell 和 Read 工具读到 `review_field=EXPENSE-QA-7341`。13 项通过。临时凭据已撤权，容器已销毁，临时数据库行数为 0。[云端脱敏收据](test-group-cross-ai-staging.example.json) |
 | 中断与回收 | 绑定测试身份后注入中断。收据记录 `after-bind: interrupted`，旧凭据请求返回 401，临时数据库行数为 0，1 个容器已销毁。用相同编号重复回收，临时行数仍为 0，容器仍已关闭。 |

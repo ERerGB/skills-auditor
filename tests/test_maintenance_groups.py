@@ -44,19 +44,23 @@ class ExpenseReadEvidence(unittest.TestCase):
         for events in ([reply("read-1")], [calls,reply("different")], [calls,reply("read-1",True)]):
             self.assertEqual(self.parse("claude-code", [listing,*events]), (True, None))
 
-    def test_cli_login_failure_is_unverified_even_without_json_events(self):
+    def test_cli_provider_failure_is_unverified_even_without_json_events(self):
         template = self.project/".claude/skills/expense-review/assets/expense.txt"
         template.parent.mkdir(parents=True)
         template.write_text(self.field)
 
-        def denied(command, **kwargs):
-            kwargs["stderr"].write("Not logged in")
-            kwargs["stdout"].write("Login required")
-            return CompletedProcess(command, 1)
+        for message, reason in (("Not logged in", "credential"),
+                                ("API key is not scoped to a workspace; send anthropic-workspace-id", "workspace-scope")):
+            with self.subTest(reason=reason):
+                def denied(command, **kwargs):
+                    kwargs["stderr"].write(message)
+                    return CompletedProcess(command, 1)
 
-        with patch("shutil.which", return_value="claude"), patch.dict("os.environ", ANTHROPIC_API_KEY="fixture"), \
-                patch("subprocess.check_output", return_value="1.2.3"), patch("subprocess.run", side_effect=denied):
-            result = probe("claude-code", self.project, self.project/"private")
-        self.assertEqual(result["unavailable"], "credential")
-        self.assertFalse(result["completed"])
-        self.assertIsNone(result["tool_value"])
+                with patch("shutil.which", return_value="claude"), \
+                        patch.dict("os.environ", ANTHROPIC_API_KEY="fixture"), \
+                        patch("subprocess.check_output", return_value="1.2.3"), \
+                        patch("subprocess.run", side_effect=denied):
+                    result = probe("claude-code", self.project, self.project/reason)
+                self.assertEqual(result["unavailable"], reason)
+                self.assertFalse(result["completed"])
+                self.assertIsNone(result["tool_value"])
