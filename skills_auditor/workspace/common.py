@@ -85,7 +85,7 @@ def fingerprint():
 
 
 def declaration(value):
-    fields(value, {"schema_version", "baseline"}, {"overrides", "platforms", "sources", "skill_ids", "dependency_files"})
+    fields(value, {"schema_version", "baseline"}, {"overrides", "platforms", "sources", "skill_ids", "dependency_files", "cursor_shared_discovery"})
     if value["schema_version"] != PREFIX + "declaration/v1":
         fail("workspace_input", "Unsupported workspace declaration schema.")
     if (not isinstance(value["baseline"], list) or not value["baseline"]
@@ -100,6 +100,8 @@ def declaration(value):
     for name, spec in value.get("sources", {}).items():
         identifier(name)
         source_spec(spec)
+    if type(value.get("cursor_shared_discovery", False)) is not bool:
+        fail("workspace_input", "cursor_shared_discovery must be a boolean.")
     platforms(value.get("platforms", list(DEFAULT_PLATFORMS)))
     from .directory import skill_uuid
     resources = value.get("dependency_files", {})

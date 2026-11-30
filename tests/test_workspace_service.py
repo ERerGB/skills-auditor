@@ -51,6 +51,62 @@ class WorkspaceFixture(unittest.TestCase):
 
 
 class TestWorkspaceService(WorkspaceFixture):
+    def test_cursor_shared_discovery_migrates_reviewed_entry_and_retains_old_version(self):
+        self.write_declaration(self.one, platforms=["codex"])
+        install = self.service.plan(["one"])
+        first = install["targets"][0]["plan"]["children"][0]["plan"]
+        self.assertEqual(self.apply(install)["status"], "completed")
+        root = self.one / ".agents/skills"
+        target = root / "alpha"
+        canonical = target.resolve()
+        self.write_declaration(self.one, platforms=["codex"], cursor_shared_discovery=True)
+        migration = self.service.plan(["one"])
+        migrated = migration["targets"][0]["plan"]["children"][0]["plan"]
+        self.assertEqual(migrated["installation_id"], first["installation_id"])
+        self.assertEqual(migrated["version"]["version_id"], first["version"]["version_id"])
+        self.assertEqual(target.resolve(), canonical)
+        self.assertEqual(self.apply(migration)["status"], "completed")
+        local = target.resolve(strict=True)
+        self.assertTrue(local.is_relative_to(root))
+        self.assertEqual(self.service.plan(["one"])["summary"]["changes"], 0)
+        self.assertEqual((local.parent.parent / "helper").read_text(), "H1")
+
+        (self.source / "helper").write_text("updated template")
+        update = self.service.plan(["one"])
+        self.assertEqual(self.apply(update)["status"], "completed")
+        self.assertNotEqual(target.resolve(), local)
+        self.assertEqual(self.apply(self.service.rollback(update))["status"], "completed")
+        self.assertEqual(target.resolve(), local)
+        self.write_declaration(self.one, platforms=["codex"], cursor_shared_discovery=True, overrides={"alpha": None})
+        self.assertEqual(self.apply(self.service.plan(["one"]))["status"], "completed")
+        self.assertFalse(target.is_symlink())
+        self.assertFalse((self.two / ".agents/skills/alpha").exists())
+
+    def test_cursor_detects_local_snapshot_damage_even_when_canonical_tree_is_healthy(self):
+        self.write_declaration(self.one, platforms=["cursor"])
+        plan = self.service.plan(["one"])
+        original = Path(plan["targets"][0]["plan"]["children"][0]["plan"]["version"]["snapshot"]["path"])
+        self.assertEqual(self.apply(plan)["status"], "completed")
+        active = self.one / ".cursor/skills/alpha/SKILL.md"
+        content = active.read_bytes()
+        active.chmod(0o644)
+        active.write_text("modified")
+        self.assertEqual((original / "skills/alpha/SKILL.md").read_bytes(), content)
+        self.assertFalse(self.service.verify(["one"])["valid"])
+        self.assertEqual(self.service.plan(["one"])["status"], "blocked")
+
+    def test_cursor_refuses_redirected_snapshot_store(self):
+        self.write_declaration(self.one, platforms=["cursor"])
+        root = self.one / ".cursor/skills"
+        other = self.root / "other-store"
+        other.mkdir()
+        (root / ".skills-auditor-local").symlink_to(other)
+        plan = self.service.plan(["one"])
+        result = self.apply(plan)
+        self.assertNotEqual(result["status"], "completed")
+        self.assertFalse((root / "alpha").is_symlink())
+        self.assertEqual(list(other.iterdir()), [])
+
     def test_two_workspaces_three_platforms_immutable_updates_and_rollback(self):
         plan = self.service.plan()
         self.assertEqual(plan["status"], "planned", plan)

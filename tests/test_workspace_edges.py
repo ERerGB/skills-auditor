@@ -51,14 +51,16 @@ class TestWorkspaceEdges(WorkspaceFixture):
 
     def test_apply_capacity_counts_one_shared_payload_and_per_installation_metadata(self):
         plan = self.shared_package_capacity_plan()
-        free = 12 * 1024 * 1024
+        free = 15 * 1024 * 1024
         usage = shutil._ntuple_diskusage(total=100 * 1024 * 1024, used=100 * 1024 * 1024 - free, free=free)
         with patch("skills_auditor.workspace.node.shutil.disk_usage", return_value=usage):
             result = self.apply(plan)
         self.assertEqual(result["status"], "completed", result)
         roots = {(self.one / platform / "skills" / name).resolve().parent.parent
                  for platform in (".agents", ".cursor", ".claude") for name in ("alpha", "beta")}
-        self.assertEqual(len(roots), 1)
+        self.assertEqual(len(roots), 2)
+        cursor = (self.one / ".cursor/skills").resolve()
+        self.assertEqual(sum(root.is_relative_to(cursor) for root in roots), 1)
         self.assertTrue(self.service.verify(["one"])["valid"])
 
     def test_shared_payload_capacity_still_blocks_before_any_installation_effect(self):

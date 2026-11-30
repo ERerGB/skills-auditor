@@ -14,7 +14,7 @@ from pathlib import Path
 from ..cli import _IGNORE_SKILL_SCAN_SEGMENTS, parse_skill_name, skill_alias_for_install_root
 from ..environments import BUILTIN_ENVIRONMENTS
 from ..lifecycle.common import LifecycleError, canonical_entry, path_components, paths_overlap
-from ..lifecycle.engine import Manager, version_entry
+from ..lifecycle.engine import Manager, installation_entry
 from ..lifecycle.locking import locked_paths
 from ..lifecycle.snapshots import inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
@@ -165,7 +165,7 @@ class Node:
                 if installation["state"] != "active" or key not in selected_targets:
                     continue
                 version = manager.repository.get("version", installation["version_id"])["data"]
-                if target.is_symlink() and os.readlink(target) == version_entry(version):
+                if target.is_symlink() and os.readlink(target) == installation_entry(version, installation):
                     try:
                         owned[key] = target.resolve(strict=True)
                     except (OSError, RuntimeError):
@@ -183,7 +183,7 @@ class Node:
                     continue
                 manager._validate_plan(core, physical_paths=False, resolve_source=False)
                 try:
-                    future = Path(version_entry(core["version"])).resolve(strict=True)
+                    future = Path(installation_entry(core["version"], core["after"])).resolve(strict=True)
                 except (OSError, RuntimeError):
                     continue
                 selected_entries.setdefault(child["name"], set()).add(future)
@@ -355,6 +355,7 @@ class Node:
                     findings.append({"code": "workspace_skill_uuid_conflict", "name": name})
                     continue
                 item["skill_id"] = portable_id
+                native_snapshot = platform == "cursor" or (platform == "codex" and declared.get("cursor_shared_discovery", False))
                 before = manager.get_installation(record["installation_id"]) if record else None
                 skill_id = before["skill_id"] if before else portable_id
                 identity = manager.repository.get("skill", skill_id)
@@ -370,20 +371,20 @@ class Node:
                     expectations.append(copy.deepcopy(before))
                     if before["state"] != "active":
                         if same:
-                            child = manager.plan("enable", installation_id=before["installation_id"])
+                            child = manager.plan("enable", installation_id=before["installation_id"], native_snapshot=native_snapshot)
                         elif (before["state"] == "disabled" and packet["origin"]["kind"] == "local"
                               and declared.get("overrides", {}).get(name) == selected[name]
                               and (subscription is None or item["source"] in subscription["local_sources"])):
                             child = manager.plan("enable-from-source", installation_id=before["installation_id"],
-                                                 source=source, entrypoint=item["entry"])
+                                                 source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
                         else:
                             findings.append({"code": "workspace_disabled_update", "name": name, "platform": platform})
                             continue
-                    elif same:
+                    elif same and native_snapshot == before.get("native_snapshot", False):
                         actions.append({**item, "action": "noop", "installation_id": before["installation_id"]})
                         continue
                     else:
-                        child = manager.plan("update", installation_id=before["installation_id"], source=source, entrypoint=item["entry"])
+                        child = manager.plan("update", installation_id=before["installation_id"], source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
                 else:
                     target = Path(item["target"])
                     if target.exists() or target.is_symlink():
@@ -393,9 +394,9 @@ class Node:
                             continue
                         original, receipt = legacy
                         child = manager.plan("migrate", source=original, entrypoint=item["entry"], target=target,
-                                             skill_id=skill_id, name=name, legacy_receipt=receipt)
+                                             skill_id=skill_id, name=name, legacy_receipt=receipt, native_snapshot=native_snapshot)
                     else:
-                        child = manager.plan("install", source=source, entrypoint=item["entry"], target=target, skill_id=skill_id, name=name)
+                        child = manager.plan("install", source=source, entrypoint=item["entry"], target=target, skill_id=skill_id, name=name, native_snapshot=native_snapshot)
                 children.append({"plan": child, "workspace": workspace_id, "name": name, "platform": platform,
                                  **({"catalog_workspace": subscription["workspace"], "catalog_skill_id": catalog_id}
                                     if catalog_id else {})})
@@ -489,21 +490,34 @@ class Node:
                 manager._validate_plan(child["plan"])
                 with manager._locks(child["plan"]):
                     manager._preconditions(child["plan"])
-            payloads, metadata = {}, 0
+            payloads, replicas, sizes, metadata = set(), set(), {}, 0
             for child in plan["children"]:
                 core = child["plan"]
                 # Core validation and source preconditions above establish this
                 # identity. Several aliases/platforms share one snapshot tree,
                 # while each still writes its own plan, journal and receipt.
                 metadata += len(json.dumps(core).encode()) * 3 + 16 * 1024
+                snapshot = core["version"]["snapshot"]
+                key = snapshot["snapshot_tree_sha256"]
+                after = core["after"]
                 if core["source"]:
-                    key = core["version"]["snapshot"]["snapshot_tree_sha256"]
-                    if key not in payloads:
-                        payloads[key] = 4096 + sum(4096 + (p.stat().st_size if p.is_file() else 0)
-                                                  for p in Path(core["source"]).rglob("*"))
-            required = sum(payloads.values()) * 2 + metadata + 1024 * 1024
-            if shutil.disk_usage(self.root).free < required:
-                fail("workspace_capacity", "Target needs space for shared snapshots and per-installation transaction evidence.", required=required)
+                    payloads.add(key)
+                if after.get("native_snapshot") and after["state"] == "active":
+                    replicas.add((Path(after["target"]).parent, key))
+                if key not in sizes and (core["source"] or after.get("native_snapshot") and after["state"] == "active"):
+                    source = Path(core["source"] or snapshot["path"])
+                    sizes[key] = 4096 + sum(4096 + (p.stat().st_size if p.is_file() else 0)
+                                           for p in source.rglob("*"))
+            device = self.root.stat().st_dev
+            required = {device: sum(sizes[key] for key in payloads) * 2 + metadata + 1024 * 1024}
+            locations = {device: self.root}
+            for parent, key in replicas:
+                dev = parent.stat().st_dev
+                locations[dev] = parent
+                required[dev] = required.get(dev, 0) + sizes[key]
+            for dev, size in required.items():
+                if shutil.disk_usage(locations[dev]).free < size:
+                    fail("workspace_capacity", "Insufficient space for snapshots and transaction evidence.", required=size)
             journal = {"schema_version": PREFIX + "transaction/v1", "plan_id": plan["plan_id"],
                        "workspace": plan["workspace"], "status": "running", "results": [], "created_at": utc_now()}
             atomic_json(journal_path, journal)
@@ -565,7 +579,7 @@ class Node:
                 or any(step[key] != value for key, value in reviewed.items())
                 or str(canonical_entry(target)) != reviewed["path"]
                 or [target.parent.stat().st_dev, target.parent.stat().st_ino] != reviewed["parent_identity"]
-                or reviewed["after"] != {"kind": "symlink", "link": version_entry(core["version"])}
+                or reviewed["after"] != {"kind": "symlink", "link": installation_entry(core["version"], core["after"])}
                 or not target.is_symlink() or os.readlink(target) != reviewed["after"]["link"]):
             return set()
         return {str(canonical_entry(target))}
