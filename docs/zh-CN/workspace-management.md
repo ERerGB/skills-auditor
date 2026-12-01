@@ -139,3 +139,15 @@ skills-audit workspace apply replacement.json --approve-plan-id NEW_PLAN_ID
 
 插件转换、跨环境安装/激活、本地登录/钩子信任、上下文同步和遥测聚合不包含在内。未来设计在[问题 #23](https://github.com/ERerGB/skills-auditor/issues/23)中跟踪。
 技能追踪访问证据、重用计数和结果评估保持独立；此功能不集中收集任何这些数据。
+
+### Cursor 项目发现
+
+在 Cursor 工作区安装技能时，系统会将已核验的只读软件包快照保存在
+`.cursor/skills/.skills-auditor-local/snapshots/` 下。选定的技能名称会链接到该目录中的入口，
+以保留软件包内的相对资源路径，并让 Cursor 能列出该技能。已有安装会在下一次审核并应用
+安装计划时采用此布局，即使软件包内容没有变化。
+
+如果项目在 Cursor 中使用与 Codex 共享的 `.agents/skills` 目录，请在工作区声明中设置
+`"cursor_shared_discovery": true`，然后按常规流程规划和应用。禁用技能会移除可见链接，
+本地忽略的缓存仍保留软件包版本以供重用。版本历史和批准仍由环境的注册表管理。核验时，
+系统会检查保留的原始软件包和当前启用的项目副本。
