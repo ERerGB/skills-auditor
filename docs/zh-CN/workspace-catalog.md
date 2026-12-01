@@ -80,3 +80,28 @@ skills-audit workspace catalog list --project project-a --pin "$SHA256"
 取消订阅后，项目的托管安装将被禁用。要使用草稿，需绑定其本地源并声明技能的项目覆盖，然后针对该项目进行规划和应用。更改的草稿会产生一个 `enable-from-source` 操作，该操作保持安装身份并直接发布已审核的草稿。后续编辑需要再次规划和应用。环境的云订阅保持关闭。目标上的独立安装的本地条目仍受现有所有权和冲突检查的约束。
 
 目录将历史观察与订阅变更分开保存。旧扫描在复选框更改后仍保留其时间戳。失败的本地检查会保留最后一次成功的回执。Codex 是此版本中支持的观察报告工具。
+
+## 项目的依赖预检
+
+员工报销流程可以声明发票核验是必需步骤，而常见问题是可选阅读。将 `skills-auditor.dependencies.json` 与入口 `SKILL.md` 放在一起，并纳入发布包或项目自有的技能包。[依赖清单](../../skills_auditor/schemas/workspace-skill-dependencies-v1.schema.json)是需要主动启用的 Skills Auditor 扩展；普通 Markdown 链接仍只是引用。
+
+```json
+{
+  "schema_version": "skills-auditor-dependencies/v1",
+  "dependencies": [
+    {"step": "Fill out the expense form", "required": true, "kind": "project-file", "target": "expense-template"},
+    {"step": "Verify the invoice", "required": true, "kind": "skill", "target": "62fb264a-e13b-4df8-88b7-49f84bcd3bf3"},
+    {"step": "Read the FAQ", "required": false, "kind": "file", "target": "references/faq.md"}
+  ]
+}
+```
+
+- `file` 是从所选技能入口出发、位于技能包内的相对文件；目标客户端会检查该文件能否实际打开。
+- `project-file` 是项目所有者在工作区声明中定义的绑定，例如 `"dependency_files": {"expense-template": "forms/reimbursement.xlsx"}`。解析限制在项目内，只接受普通文件的相对路径，不接受软链接、硬链接或跨越嵌套项目边界。
+- `skill` 是另一项已选技能的可移植 UUID。本地技能的 ID 在项目的 `skill_ids` 中声明。报告会记录实际解析出的包摘要和入口。每项已选技能的依赖只检查一次，包括多个步骤共用的依赖和依赖环。预检只验证可用性，不保证循环工作流在运行时能终止。
+
+用 `skills-audit workspace catalog select --project PROJECT` 按固定目录和项目覆盖项预览变更，并逐组确认建议新增的**环境**订阅。拒绝任一组会取消本次拟议选择。最终预览后，注册表逐项写入已确认的订阅；网络中断可能只写入一部分，先检查订阅列表再重试。启用技能仍需审核并应用项目计划。
+
+脚本可用 `catalog subscribe UUID --project PROJECT` 无提示报告缺少的必需 UUID。不带项目参数的 `catalog subscribe UUID` 只记录环境同意。尚未发布版本的账户注册项仍可在环境层选择。在项目之外，交互选择会使用唯一一个已注册的本地项目，否则会请你指定。
+
+查看目标工作区计划中的 `dependencies` 行。必需项必须就绪；可选项会报告状态，不阻止安装。应用和恢复会在发布待安装条目之前，在目标环境重新核验生效的入口和资源绑定。此检查覆盖该客户端执行的工作区部署。私有服务地址、宿主沙盒策略和第三方登录须单独检查；清单不会获取远程 URL，也不会执行流程。
