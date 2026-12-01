@@ -107,6 +107,7 @@ Read [the guide][guide] or [the guide][guide].
         entry.parent.mkdir(parents=True)
         head = "---\nname: example\ndescription: example\n---\n"
         entry.write_text(head + "[guide](first.md)\n")
+        (entry.parent / "first.md").write_text("Old template")
         manager = Manager(self.root / "project")
         self.addCleanup(manager.repository.close)
 
@@ -130,6 +131,15 @@ Read [the guide][guide] or [the guide][guide].
         self.assertEqual(report["source"]["version_id"], first)
         self.assertEqual(report["source"]["file"], "nested/SKILL.md")
         self.assertEqual([e["target"] for e in report["relations"]], ["first.md"])
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(cli.main(["--project-root", str(manager.project_root), "protocol", current,
+                                       "--resources", "codex", "--format", "json"]), 0)
+        resources = json.loads(output.getvalue())
+        self.assertEqual(resources["source"]["version_id"], first)
+        self.assertEqual(resources["resources"][0]["status"], "file")
+        newer = manager.protocol_relations(update["version_id"], resources="codex")
+        self.assertEqual(newer["resources"][0]["status"], "missing")
         installed_entry = (self.root / "installed" / "SKILL.md").resolve()
         installed_entry.chmod(0o644)
         installed_entry.write_text(head)

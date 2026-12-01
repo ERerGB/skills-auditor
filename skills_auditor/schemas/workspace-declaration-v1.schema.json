@@ -7,9 +7,11 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {"const": "skills-auditor-workspace-declaration/v1"},
+    "cursor_shared_discovery": {"type": "boolean"},
     "platforms": {"$ref": "#/$defs/platforms"},
     "sources": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/source"}},
     "baseline": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "dependency_files": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/relative"}},
     "skill_ids": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}},
     "overrides": {
       "type": "object", "propertyNames": {"$ref": "#/$defs/id"},

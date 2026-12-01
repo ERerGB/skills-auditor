@@ -223,10 +223,15 @@ def run(args, service):
         account = directory.listing(profile, receipt["digest"])
         for name in args.workspaces:
             directory.local_project(service, name)
-        available = {name for name, item in bundle["items"].items() if item["disposition"] == "available"}
-        selected = {r["entry_name"]: r["skill_id"] for r in account["skills"] if r["subscribed"] and r["entry_name"] in available}
-        return service.plan(args.workspaces, catalog_release=bundle["release"], catalog_digest=receipt["digest"],
-                            catalog_selected=selected, catalog_consent=directory.consent(profile, args.profile, account))
+        return project_plan(service, args.workspaces, bundle, account, profile, args.profile)
     if args.out:
         atomic_json(args.out, bundle)
     return {**receipt, "items": bundle["items"]}
+
+def project_plan(service, projects, bundle, account, profile, profile_path, *, preview=False):
+    available = {name for name, item in bundle["items"].items() if item["disposition"] == "available"}
+    selected = {r["entry_name"]: r["skill_id"] for r in account["skills"]
+                if r["subscribed"] and r["entry_name"] in available}
+    return service.plan(projects, catalog_release=bundle["release"], catalog_digest=account["digest"],
+                        catalog_selected=selected, catalog_consent=directory.consent(profile, profile_path, account),
+                        **({"preview": True} if preview else {}))

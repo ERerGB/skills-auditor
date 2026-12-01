@@ -14,12 +14,13 @@ from pathlib import Path
 from ..cli import _IGNORE_SKILL_SCAN_SEGMENTS, parse_skill_name, skill_alias_for_install_root
 from ..environments import BUILTIN_ENVIRONMENTS
 from ..lifecycle.common import LifecycleError, canonical_entry, path_components, paths_overlap
-from ..lifecycle.engine import Manager, version_entry
+from ..lifecycle.engine import Manager, installation_entry
 from ..lifecycle.locking import locked_paths
 from ..lifecycle.snapshots import inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
+from . import dependencies
 
 
 class Node:
@@ -164,7 +165,7 @@ class Node:
                 if installation["state"] != "active" or key not in selected_targets:
                     continue
                 version = manager.repository.get("version", installation["version_id"])["data"]
-                if target.is_symlink() and os.readlink(target) == version_entry(version):
+                if target.is_symlink() and os.readlink(target) == installation_entry(version, installation):
                     try:
                         owned[key] = target.resolve(strict=True)
                     except (OSError, RuntimeError):
@@ -182,7 +183,7 @@ class Node:
                     continue
                 manager._validate_plan(core, physical_paths=False, resolve_source=False)
                 try:
-                    future = Path(version_entry(core["version"])).resolve(strict=True)
+                    future = Path(installation_entry(core["version"], core["after"])).resolve(strict=True)
                 except (OSError, RuntimeError):
                     continue
                 selected_entries.setdefault(child["name"], set()).add(future)
@@ -311,6 +312,20 @@ class Node:
         try:
             records = self._records(manager, workspace_id)
             indexed = {(r["platform"], r["name"]): r for r in records}
+            entries = {}
+            for name, choice in selected.items():
+                local = manager.repository.get("workspace_skill_uuid", digest([workspace_id, name]))
+                portable = declared.get("skill_ids", {}).get(name) or (local and local["data"]["skill_id"])
+                if subscription and choice["source"] not in subscription["local_sources"]:
+                    portable = subscription["entries"][name]
+                source = choice["source"]
+                entries[name] = dependencies.SelectedEntry(portable, candidates[source], choice["entry"],
+                                                           packets[source]["inspection"]["source_tree_sha256"])
+            checks = dependencies.inspect(entries, Path(workspace["path"]), declared.get("dependency_files", {}))
+            findings.extend({"code": "workspace_dependency", **row} for row in dependencies.blockers(checks))
+            if request.get("preview"):
+                return {"status": "blocked" if findings else "planned", "dependencies": checks,
+                        "findings": findings, "selected": sorted(selected)}
             for item in desired:
                 name, platform = item["name"], item["platform"]
                 record = indexed.get((platform, name))
@@ -340,6 +355,7 @@ class Node:
                     findings.append({"code": "workspace_skill_uuid_conflict", "name": name})
                     continue
                 item["skill_id"] = portable_id
+                native_snapshot = platform == "cursor" or (platform == "codex" and declared.get("cursor_shared_discovery", False))
                 before = manager.get_installation(record["installation_id"]) if record else None
                 skill_id = before["skill_id"] if before else portable_id
                 identity = manager.repository.get("skill", skill_id)
@@ -355,20 +371,20 @@ class Node:
                     expectations.append(copy.deepcopy(before))
                     if before["state"] != "active":
                         if same:
-                            child = manager.plan("enable", installation_id=before["installation_id"])
+                            child = manager.plan("enable", installation_id=before["installation_id"], native_snapshot=native_snapshot)
                         elif (before["state"] == "disabled" and packet["origin"]["kind"] == "local"
                               and declared.get("overrides", {}).get(name) == selected[name]
                               and (subscription is None or item["source"] in subscription["local_sources"])):
                             child = manager.plan("enable-from-source", installation_id=before["installation_id"],
-                                                 source=source, entrypoint=item["entry"])
+                                                 source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
                         else:
                             findings.append({"code": "workspace_disabled_update", "name": name, "platform": platform})
                             continue
-                    elif same:
+                    elif same and native_snapshot == before.get("native_snapshot", False):
                         actions.append({**item, "action": "noop", "installation_id": before["installation_id"]})
                         continue
                     else:
-                        child = manager.plan("update", installation_id=before["installation_id"], source=source, entrypoint=item["entry"])
+                        child = manager.plan("update", installation_id=before["installation_id"], source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
                 else:
                     target = Path(item["target"])
                     if target.exists() or target.is_symlink():
@@ -378,9 +394,9 @@ class Node:
                             continue
                         original, receipt = legacy
                         child = manager.plan("migrate", source=original, entrypoint=item["entry"], target=target,
-                                             skill_id=skill_id, name=name, legacy_receipt=receipt)
+                                             skill_id=skill_id, name=name, legacy_receipt=receipt, native_snapshot=native_snapshot)
                     else:
-                        child = manager.plan("install", source=source, entrypoint=item["entry"], target=target, skill_id=skill_id, name=name)
+                        child = manager.plan("install", source=source, entrypoint=item["entry"], target=target, skill_id=skill_id, name=name, native_snapshot=native_snapshot)
                 children.append({"plan": child, "workspace": workspace_id, "name": name, "platform": platform,
                                  **({"catalog_workspace": subscription["workspace"], "catalog_skill_id": catalog_id}
                                     if catalog_id else {})})
@@ -401,6 +417,7 @@ class Node:
                 "workspace": workspace_id, "workspace_binding": workspace, "declaration": declared,
                 "created_at": utc_now(), "actions": actions, "children": children,
                 "expectations": expectations, "desired": desired, "findings": findings,
+                "dependencies": checks,
                 **({"discovery": self._discovery(workspace)} if "grok" in workspace["platforms"] else {}),
                 "status": "blocked" if findings else "planned",
                 "summary": {"changes": len(children), "unchanged": sum(a["action"] == "noop" for a in actions)}}, "plan_id")
@@ -451,6 +468,7 @@ class Node:
             if journal_path.exists():
                 journal = read_json(journal_path)
                 if journal["status"] == "completed":
+                    self._recheck_dependencies(plan, manager)
                     for child, result in zip(plan["children"], journal["results"]):
                         manager.apply(child["plan"], approve_plan_id=child["plan"]["plan_id"], transaction_id=result["transaction_id"])
                     for expected in plan["expectations"]:
@@ -472,27 +490,63 @@ class Node:
                 manager._validate_plan(child["plan"])
                 with manager._locks(child["plan"]):
                     manager._preconditions(child["plan"])
-            payloads, metadata = {}, 0
+            payloads, replicas, sizes, metadata = set(), set(), {}, 0
             for child in plan["children"]:
                 core = child["plan"]
                 # Core validation and source preconditions above establish this
                 # identity. Several aliases/platforms share one snapshot tree,
                 # while each still writes its own plan, journal and receipt.
                 metadata += len(json.dumps(core).encode()) * 3 + 16 * 1024
+                snapshot = core["version"]["snapshot"]
+                key = snapshot["snapshot_tree_sha256"]
+                after = core["after"]
                 if core["source"]:
-                    key = core["version"]["snapshot"]["snapshot_tree_sha256"]
-                    if key not in payloads:
-                        payloads[key] = 4096 + sum(4096 + (p.stat().st_size if p.is_file() else 0)
-                                                  for p in Path(core["source"]).rglob("*"))
-            required = sum(payloads.values()) * 2 + metadata + 1024 * 1024
-            if shutil.disk_usage(self.root).free < required:
-                fail("workspace_capacity", "Target needs space for shared snapshots and per-installation transaction evidence.", required=required)
+                    payloads.add(key)
+                if after.get("native_snapshot") and after["state"] == "active":
+                    replicas.add((Path(after["target"]).parent, key))
+                if key not in sizes and (core["source"] or after.get("native_snapshot") and after["state"] == "active"):
+                    source = Path(core["source"] or snapshot["path"])
+                    sizes[key] = 4096 + sum(4096 + (p.stat().st_size if p.is_file() else 0)
+                                           for p in source.rglob("*"))
+            device = self.root.stat().st_dev
+            required = {device: sum(sizes[key] for key in payloads) * 2 + metadata + 1024 * 1024}
+            locations = {device: self.root}
+            for parent, key in replicas:
+                dev = parent.stat().st_dev
+                locations[dev] = parent
+                required[dev] = required.get(dev, 0) + sizes[key]
+            for dev, size in required.items():
+                if shutil.disk_usage(locations[dev]).free < size:
+                    fail("workspace_capacity", "Insufficient space for snapshots and transaction evidence.", required=size)
             journal = {"schema_version": PREFIX + "transaction/v1", "plan_id": plan["plan_id"],
                        "workspace": plan["workspace"], "status": "running", "results": [], "created_at": utc_now()}
             atomic_json(journal_path, journal)
             return self._execute(plan, journal, journal_path, manager)
         finally:
             manager.repository.close()
+
+    def _recheck_dependencies(self, plan, manager):
+        # Reconstruct the effective entries even for plans saved before preflight.
+        children = {c["plan"]["installation_id"]: c["plan"]["version"] for c in plan["children"]}
+        entries = {}
+        for item in plan["actions"]:
+            if item["action"] == "disable" or "entry" not in item or item["name"] in entries:
+                continue
+            iid = item["installation_id"]
+            version = children.get(iid)
+            if version is None:
+                version = manager._version(manager.get_installation(iid)["version_id"])
+            sha = version["snapshot"]["source_tree_sha256"]
+            root = Path(version["snapshot"]["path"])
+            if not root.is_dir():
+                root = self.root / "candidates" / sha
+            entries[item["name"]] = dependencies.SelectedEntry(item.get("skill_id"), root, item["entry"], sha)
+        checks = dependencies.inspect(entries, Path(plan["workspace_binding"]["path"]),
+                                      plan["declaration"].get("dependency_files", {}))
+        missing = dependencies.blockers(checks)
+        reviewed = [row for row in plan.get("dependencies", []) if row["required"]]
+        if missing or [row for row in checks if row["required"]] != reviewed:
+            fail("workspace_dependency_stale", "Required dependencies changed. Review a new plan.", findings=missing)
 
     def _published_inflight(self, plan, journal, manager):
         """Recognize a published pointer before core/workspace metadata commits.
@@ -525,13 +579,14 @@ class Node:
                 or any(step[key] != value for key, value in reviewed.items())
                 or str(canonical_entry(target)) != reviewed["path"]
                 or [target.parent.stat().st_dev, target.parent.stat().st_ino] != reviewed["parent_identity"]
-                or reviewed["after"] != {"kind": "symlink", "link": version_entry(core["version"])}
+                or reviewed["after"] != {"kind": "symlink", "link": installation_entry(core["version"], core["after"])}
                 or not target.is_symlink() or os.readlink(target) != reviewed["after"]["link"]):
             return set()
         return {str(canonical_entry(target))}
 
     def _execute(self, plan, journal, path, manager):
         try:
+            self._recheck_dependencies(plan, manager)
             # Both first application and explicit resume pass this boundary.
             # Completed siblings remain selected owned targets; a new shadow
             # must stop before any pending installation advances.
@@ -715,7 +770,7 @@ class Node:
 
     def dispatch(self, request):
         fields(request, {"method", "environment", "generation"},
-               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection"})
+               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview"})
         identifier(request["environment"])
         identifier(request["generation"])
         methods = {"register": self.register, "inspect": self.inspect, "plan": self.plan, "apply": self.apply,

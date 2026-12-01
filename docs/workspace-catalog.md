@@ -80,3 +80,28 @@ Project-owned local sources remain explicit. A local baseline or override can us
 After applying an unsubscribe, the project's managed installation is disabled. To use a draft, bind its local source and declare the Skill's project override, then plan and apply for that project. A changed draft produces one `enable-from-source` action that keeps the installation identity and publishes the reviewed draft directly. Later edits require another plan and apply. The environment's cloud subscription stays off. An independently installed native entry at the target remains subject to the existing ownership and conflict checks.
 
 The directory retains historical observations separately from subscription changes. An old scan keeps its timestamp after a checkbox changes. A failed native inspection leaves the last successful receipt available. Codex is the supported observation reporter in this iteration.
+
+## Dependency preflight for a project
+
+An employee reimbursement SOP can declare that its invoice check is required and its FAQ is optional. Place `skills-auditor.dependencies.json` alongside the entry's `SKILL.md` and include it in the published or project-owned package. The [opt-in manifest](../skills_auditor/schemas/workspace-skill-dependencies-v1.schema.json) is a Skills Auditor extension. Plain Markdown links retain their ordinary reference meaning.
+
+```json
+{
+  "schema_version": "skills-auditor-dependencies/v1",
+  "dependencies": [
+    {"step": "Fill out the expense form", "required": true, "kind": "project-file", "target": "expense-template"},
+    {"step": "Verify the invoice", "required": true, "kind": "skill", "target": "62fb264a-e13b-4df8-88b7-49f84bcd3bf3"},
+    {"step": "Read the FAQ", "required": false, "kind": "file", "target": "references/faq.md"}
+  ]
+}
+```
+
+- `file` names a relative file inside the Skill package, starting at the selected entry. The target client checks that the file can actually be opened.
+- `project-file` names a binding the project owner adds to the workspace declaration, for example `"dependency_files": {"expense-template": "forms/reimbursement.xlsx"}`. Resolution stays inside that project. Relative paths to regular files are supported. Symlinks, hard links and nested project boundaries are rejected.
+- `skill` names the portable UUID of another selected Skill. For local Skills declare IDs in the project's `skill_ids`. The report records the resolved package digest and entry. Every selected Skill's dependencies are checked once, including shared steps and cycles. These checks establish availability, not whether a cyclic workflow terminates at runtime.
+
+Run `skills-audit workspace catalog select --project PROJECT` to preview the change using the pinned catalog and this project's overrides. Confirm each proposed group of additional **environment** subscriptions. Declining a group cancels the whole proposed selection. Each confirmed subscription is written separately by the registry after the final preview. A network interruption can leave some subscriptions recorded; inspect the list and retry. Project activation still requires a reviewed plan and apply.
+
+For scripting, `catalog subscribe UUID --project PROJECT` reports missing required UUIDs without prompts. Bare `catalog subscribe UUID` records environment consent alone. An account registration with no published version can still be selected at the environment level. Outside a project, interactive selection uses a single registered local project or asks you to specify which project to check.
+
+Review the `dependencies` rows in the target workspace plan. A required item must be ready; an optional item reports its status and permits installation. Apply and resume recheck the effective entries and resource bindings on the target before publishing pending installations. This check covers workspace deployments using this client. A private service URL, host sandbox policy and a third-party login require their own checks; the manifest does not fetch remote URLs or execute the SOP.

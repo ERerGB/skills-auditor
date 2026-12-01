@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Skill resource declarations and local filesystem observations",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "host", "source", "resource_base", "resources", "tools", "file_scope", "invocation"],
+  "properties": {
+    "schema_version": {"const": "skills-auditor-skill-resources/v1"},
+    "host": {"enum": ["codex", "cursor", "dsh", "grok-build"]},
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["file", "sha256", "name"],
+      "dependentRequired": {"skill_id": ["version_id"], "version_id": ["skill_id"]},
+      "properties": {
+        "file": {"$ref": "#/$defs/text"}, "sha256": {"$ref": "#/$defs/hash"},
+        "name": {"$ref": "#/$defs/text"}, "skill_id": {"$ref": "#/$defs/text"}, "version_id": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "metadata_source": {
+      "type": "object", "additionalProperties": false, "required": ["file", "sha256"],
+      "properties": {"file": {"const": "agents/openai.yaml"}, "sha256": {"$ref": "#/$defs/hash"}}
+    },
+    "resource_base": {
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": {"kind": {"enum": ["directory", "url", "opaque", "unspecified"]}, "value": {"$ref": "#/$defs/text"}},
+      "if": {"properties": {"kind": {"const": "unspecified"}}}, "then": {"not": {"required": ["value"]}}, "else": {"required": ["value"]}
+    },
+    "resources": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["relation", "target", "source", "location", "status"],
+      "properties": {
+        "relation": {"enum": ["references", "mentions-path", "ui-asset"]}, "target": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"}, "location": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["file", "directory", "missing", "outside-entry", "unverified", "document", "external", "declared"]}
+      }
+    }},
+    "tools": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["type", "value", "source", "location"],
+      "properties": {
+        "type": {"$ref": "#/$defs/text"}, "value": {"$ref": "#/$defs/text"},
+        "transport": {"$ref": "#/$defs/text"}, "url": {"$ref": "#/$defs/text"},
+        "source": {"const": "agents/openai.yaml"}, "location": {"$ref": "#/$defs/text"}
+      }
+    }},
+    "file_scope": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "invocation": {"type": "object", "additionalProperties": false, "required": ["model", "user"],
+                   "properties": {"model": {"type": "boolean"}, "user": {"type": "boolean"}}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

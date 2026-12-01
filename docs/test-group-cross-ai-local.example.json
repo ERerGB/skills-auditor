@@ -1,0 +1,60 @@
+{
+  "group": "cross-ai",
+  "run_id": "1141ffefd0b849e89068e164babf5bfa",
+  "wheel_sha256": "6e2d77a1c48b4b96584bd0e78010a5ca6459e34aba925ff17aa200571adb2bba",
+  "skill_sha256": "00a0290505fa0aeede0606d47aa0f9d2319286b204d0ae5975cce9db519b8712",
+  "ai_versions": {
+    "codex": "0.170.0",
+    "claude-code": "2.1.332"
+  },
+  "checks": [
+    {
+      "scenario": "claude-code",
+      "step": "directory",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "claude-code",
+      "step": "tool-read",
+      "expected": "review_field=EXPENSE-QA-7341",
+      "observed": "review_field=EXPENSE-QA-7341",
+      "status": "passed"
+    },
+    {
+      "scenario": "claude-code",
+      "step": "cli-completed",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "directory",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "tool-read",
+      "expected": "review_field=EXPENSE-QA-7341",
+      "observed": "review_field=EXPENSE-QA-7341",
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "cli-completed",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    }
+  ],
+  "runtime": "local",
+  "staging_status": "unverified",
+  "project_source": "clean synthetic fixture copies",
+  "catalog_subscription": "not exercised",
+  "completed_at": "2026-11-30T03:26:53.350289+00:00",
+  "status": "passed"
+}

@@ -15,6 +15,7 @@ import unicodedata
 from contextlib import ExitStack, contextmanager
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from .common import LifecycleError, canonical_entry, digest, paths_overlap as _overlap, utc_now
 from .locking import locked_paths
@@ -42,6 +43,53 @@ def _identifier(value, label="identifier"):
 def version_entry(version):
     """The selected skill directory, retaining the complete package snapshot."""
     return str(Path(version["snapshot"]["path"]) / version.get("entrypoint", "."))
+
+
+def _native_snapshot(version, installation):
+    snapshot = version["snapshot"]
+    target = Path(installation["target"])
+    if target.name == ".skills-auditor-local":
+        raise LifecycleError("unsafe_overlap", "Native target overlaps its local snapshot store.")
+    tree = target.parent / ".skills-auditor-local" / "snapshots" / snapshot["snapshot_tree_sha256"] / "tree"
+    return {**snapshot, "path": str(tree)}
+
+
+def installation_entry(version, installation):
+    if installation.get("native_snapshot"):
+        return str(Path(_native_snapshot(version, installation)["path"]) / version.get("entrypoint", "."))
+    return version_entry(version)
+
+
+def _verify_installed_snapshot(version, installation):
+    verify_snapshot(version["snapshot"])
+    if installation.get("native_snapshot"):
+        verify_snapshot(_native_snapshot(version, installation))
+
+
+def _prepare_native_snapshot(version, installation):
+    snapshot = version["snapshot"]
+    replica = _native_snapshot(version, installation)
+    store = Path(replica["path"]).parents[1]
+    if store.resolve() != store:
+        raise LifecycleError("unsafe_state_path", "Native snapshot directory was redirected.")
+    store.mkdir(parents=True, exist_ok=True)
+    # A generated package can contain files private to this project.
+    ignore = store / ".gitignore"
+    if not ignore.exists():
+        # Publish complete bytes at once. Jobs can initialize the same root.
+        with NamedTemporaryFile(dir=store, prefix=".gitignore-") as tmp:
+            tmp.write(b"*\n")
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            try:
+                os.link(tmp.name, ignore)
+            except FileExistsError:
+                pass
+    if ignore.is_symlink() or not ignore.is_file() or ignore.stat().st_size != 2 or ignore.read_bytes() != b"*\n":
+        raise LifecycleError("unsafe_state_path", "Unexpected native snapshot ignore file.")
+    # The canonical tree already has its reviewed read-only modes.
+    key = snapshot["snapshot_tree_sha256"]
+    materialize(Path(snapshot["path"]), store, expected_source_hash=key, expected_snapshot_hash=key)
 
 
 def _version_digest(skill_id, descriptor, selection):
@@ -159,9 +207,13 @@ class Manager:
     def get_skill(self, skill_id):
         return self._get("skill", skill_id)["data"]
 
-    def protocol_relations(self, version_id, *, claude_code=False):
+    def protocol_relations(self, version_id, *, claude_code=False, resources=None):
         """Reconstruct declarations from one retained, verified package version."""
         from ..protocol import inspect_document
+        from ..protocol_resources import HOSTS, inspect_resources
+
+        if resources is not None and (claude_code or resources not in HOSTS):
+            raise ValueError("Select one protocol for the retained Skill entry.")
 
         with locked_paths([self.state_root / "registry"]):
             self._state_safety()
@@ -174,8 +226,11 @@ class Manager:
                 raise LifecycleError("snapshot_invalid_descriptor", "Version identity does not match its snapshot and entrypoint.")
             verify_snapshot(snapshot)
             entry = Path(_entrypoint(version.get("entrypoint", "."))) / "SKILL.md"
-            report = inspect_document(Path(snapshot["path"]) / entry,
-                                      "claude-skill" if claude_code else "skill")
+            path = Path(snapshot["path"]) / entry
+            if resources:
+                report = inspect_resources(path, resources)
+            else:
+                report = inspect_document(path, "claude-skill" if claude_code else "skill")
             report["source"].update(file=str(entry), version_id=version_id, skill_id=version["skill_id"])
             return report
 
@@ -194,10 +249,10 @@ class Manager:
         return self._get("version", version_id)["data"]
 
     def plan(self, operation, *, source=None, target=None, installation_id=None,
-             skill_id=None, name=None, version_id=None, legacy_receipt=None, entrypoint=None):
+             skill_id=None, name=None, version_id=None, legacy_receipt=None, entrypoint=None, native_snapshot=None):
         arguments = {"source": source, "target": target, "installation_id": installation_id,
                      "skill_id": skill_id, "name": name, "version_id": version_id,
-                     "legacy_receipt": legacy_receipt, "entrypoint": entrypoint}
+                     "legacy_receipt": legacy_receipt, "entrypoint": entrypoint, "native_snapshot": native_snapshot}
         if isinstance(operation, str) and operation in OPERATIONS - _CREATING - {"revoke"}:
             with self._inspection_context(installation_id) as (_, lock_error):
                 return self._plan_locked(operation, _lock_error=lock_error, **arguments)
@@ -215,7 +270,7 @@ class Manager:
         return self._build_plan(operation, _observation=observation, **arguments)
 
     def _build_plan(self, operation, *, source=None, target=None, installation_id=None,
-                    skill_id=None, name=None, version_id=None, legacy_receipt=None, entrypoint=None, _observation=None):
+                    skill_id=None, name=None, version_id=None, legacy_receipt=None, entrypoint=None, native_snapshot=None, _observation=None):
         if not isinstance(operation, str) or operation not in OPERATIONS:
             raise LifecycleError("invalid_operation", "Unknown managed operation.")
         if legacy_receipt is not None and operation != "migrate":
@@ -342,7 +397,14 @@ class Manager:
         after.update({"target": str(target_path), "version_id": version["version_id"],
                       "name": name or (before["name"] if before else skill["name"])})
         after["state"] = {"disable": "disabled", "archive": "archived", "uninstall": "uninstalled"}.get(operation, "active" if operation in _ACTIVATING else before["state"])
-        desired = {"kind": "symlink", "link": version_entry(version)} if after["state"] == "active" else {"kind": "missing"}
+        if native_snapshot is not None:
+            if type(native_snapshot) is not bool or operation not in _NEW_VERSION | {"enable", "install-retained"}:
+                raise LifecycleError("invalid_plan", "Choose a snapshot layout during installation, update or enable.")
+            if native_snapshot:
+                after["native_snapshot"] = True
+            else:
+                after.pop("native_snapshot", None)
+        desired = {"kind": "symlink", "link": installation_entry(version, after)} if after["state"] == "active" else {"kind": "missing"}
         if operation == "revoke":
             desired = {key: value for key, value in observation.items() if key != "identity"}
         steps = [] if operation == "revoke" else [{"path": str(target_path), "parent_identity": _parent_identity(target_path), "before": observation, "after": desired}]
@@ -389,7 +451,7 @@ class Manager:
             expected = {"kind": "missing"}
         else:
             version = self._version(installation["version_id"])
-            expected = {"kind": "symlink", "link": version_entry(version)}
+            expected = {"kind": "symlink", "link": installation_entry(version, installation)}
         if not _matches(observation, expected):
             raise LifecycleError("target_conflict", "Managed target no longer matches its owned pointer; investigate before changing it.",
                                  details={"path": installation["target"], "expected": expected,
@@ -493,6 +555,13 @@ class Manager:
                                   "authorization": {"state": "unknown", "grant_id": None}}
             expected_state = {"disable": "disabled", "archive": "archived", "uninstall": "uninstalled"}.get(operation, "active" if operation in _ACTIVATING else before["state"])
             expected_after.update(target=after["target"], version_id=after["version_id"], name=after["name"], state=expected_state)
+            if operation in _NEW_VERSION | {"enable", "install-retained"}:
+                if "native_snapshot" in after:
+                    if after["native_snapshot"] is not True:
+                        raise ValueError("invalid native snapshot layout")
+                    expected_after["native_snapshot"] = True
+                else:
+                    expected_after.pop("native_snapshot", None)
             if after != expected_after or not isinstance(after["name"], str) or not after["name"].strip() or len(after["name"]) > 200:
                 raise ValueError("impossible installation postcondition")
             snapshot = plan["version"]["snapshot"]
@@ -503,7 +572,7 @@ class Manager:
             expected_path = str(self.store_root / snapshot["snapshot_tree_sha256"] / "tree")
             if not re.fullmatch(r"[a-f0-9]{64}", snapshot["snapshot_tree_sha256"]) or snapshot["path"] != expected_path:
                 raise ValueError("snapshot path")
-            expected_path = version_entry(plan["version"])
+            expected_path = installation_entry(plan["version"], after)
             if plan["source"]:
                 lexical_source = Path(plan["source"])
                 if (_overlap(lexical_source, self.state_root) or ".." in lexical_source.parts
@@ -816,6 +885,8 @@ class Manager:
                             expected_snapshot_hash=plan["version"]["snapshot"]["snapshot_tree_sha256"])
             if plan["after"]["state"] == "active" and plan["operation"] != "revoke":
                 verify_snapshot(plan["version"]["snapshot"])
+                if plan["after"].get("native_snapshot"):
+                    _prepare_native_snapshot(plan["version"], plan["after"])
             tx["snapshot_ready"] = True
             tx["state"] = "applying"
             self._persist_tx(tx)
@@ -931,7 +1002,7 @@ class Manager:
                 if not _matches(_entry(step["path"]), step["after"]):
                     raise LifecycleError("effect_verification_failed", "Target changed at final publication boundary.")
             if installation["state"] == "active" and plan["operation"] != "revoke":
-                verify_snapshot(plan["version"]["snapshot"])
+                _verify_installed_snapshot(plan["version"], installation)
             if self.repository.get("skill", plan["skill"]["skill_id"]) is None:
                 self.repository.put("skill", plan["skill"]["skill_id"], plan["skill"])
             if self.repository.get("version", plan["version"]["version_id"]) is None:
@@ -997,7 +1068,7 @@ class Manager:
                     # damaged installation to become healthy before cancelling.
                     self._verify_locked(before_installation["installation_id"])
                 else:
-                    verify_snapshot(self._version(before_installation["version_id"])["snapshot"])
+                    _verify_installed_snapshot(self._version(before_installation["version_id"]), before_installation)
             for index in reversed(range(len(tx["steps"]))):
                 step = tx["steps"][index]
                 actual = _entry(step["path"])
@@ -1160,7 +1231,10 @@ class Manager:
             try:
                 version = self._version(installation["version_id"])
                 snapshot = version["snapshot"]
-                verify_snapshot(snapshot)
+                if installation["state"] == "active":
+                    _verify_installed_snapshot(version, installation)
+                else:
+                    verify_snapshot(snapshot)
                 checks.append({"code": "snapshot_tree", "valid": True, "expected": snapshot["snapshot_tree_sha256"], "actual": snapshot["snapshot_tree_sha256"], "path": snapshot["path"]})
             except (LifecycleError, OSError, ValueError) as error:
                 if observation is not None:

@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import stat
 
-
 from .workspace.common import decode_json
 
 SOURCE_KINDS = ("skill", "claude-skill", "claude-agent", "claude-plugin", "claude-request", "claude-hook")
@@ -46,14 +45,20 @@ def _frontmatter(text):
         node = yaml.compose("".join(lines[1:end]), Loader=yaml.BaseLoader)
     except (yaml.YAMLError, RecursionError) as exc:
         raise ValueError("Malformed YAML frontmatter") from exc
+    return _yaml_fields(node), "".join(lines[end + 1:]), end + 1
+
+
+def _yaml_fields(node):
+    import yaml
+
     if not isinstance(node, yaml.MappingNode):
-        raise ValueError("Frontmatter must be a mapping")
+        raise ValueError("Expected a YAML mapping")
     fields = {}
     for key, value in node.value:
         if not isinstance(key, yaml.ScalarNode) or key.value in fields:
-            raise ValueError("Expected distinct scalar frontmatter keys")
+            raise ValueError("Expected distinct scalar YAML keys")
         fields[key.value] = value
-    return fields, "".join(lines[end + 1:]), end + 1
+    return fields
 
 
 def _field(fields, key, default=None):
@@ -127,17 +132,22 @@ def _host_edges(document, kind):
                     "/tool_input/skill", session=_text(document.get("session_id")))
 
 
-def inspect_document(path, kind="skill"):
-    """Inspect one explicit input. Never visit link targets or execute directives."""
-    if kind not in SOURCE_KINDS:
-        raise ValueError("Unknown protocol input kind")
-    path = Path(path)
+def _read_input(path):
     with open(path, "rb", opener=lambda p, flags: os.open(p, flags | os.O_NONBLOCK)) as stream:
         if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
             raise ValueError("Protocol input must be a regular file")
         raw = stream.read(_LIMIT + 1)
     if len(raw) > _LIMIT:
         raise ValueError("Protocol input exceeds 1 MiB")
+    return raw
+
+
+def inspect_document(path, kind="skill"):
+    """Inspect one explicit input. Never visit link targets or execute directives."""
+    if kind not in SOURCE_KINDS:
+        raise ValueError("Unknown protocol input kind")
+    path = Path(path)
+    raw = _read_input(path)
     source = {"kind": kind, "file": path.name, "sha256": hashlib.sha256(raw).hexdigest()}
     if kind in ("skill", "claude-skill", "claude-agent"):
         fields, body, offset = _frontmatter(raw.decode("utf-8"))
