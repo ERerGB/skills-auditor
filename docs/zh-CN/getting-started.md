@@ -4,10 +4,10 @@ Skills Auditor 把审核与写入文件分成两步。一次常规接入会生�
 
 ## 安装
 
-以下命令安装稳定版 **0.13.0**。工作区目录用户可直接查看[本版说明](releases/0.13.0.md)。
+以下命令安装稳定版 **0.14.0**。工作区目录用户可直接查看[本版说明](releases/0.14.0.md)。
 
 ```bash
-git clone --branch v0.13.0 --depth 1 https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.14.0 --depth 1 https://github.com/ERerGB/skills-auditor.git
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
