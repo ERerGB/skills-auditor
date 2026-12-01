@@ -1,9 +1,10 @@
 # Release notes
 
-This history starts at 0.2.0, the first package version declared on main, and runs through stable 0.13.0. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
+This history starts at 0.2.0, the first package version declared on main, and runs through stable 0.14.0. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
 
 Each entry links to the PR that introduced the version number, or to the original commit when GitHub associates no PR.
 
+- [0.14.0](0.14.0.md) · [GitHub Release](https://github.com/ERerGB/skills-auditor/releases/tag/v0.14.0) · [PR #57](https://github.com/ERerGB/skills-auditor/pull/57) — Check project dependencies and Skill resources across four hosts.
 - [0.13.0](0.13.0.md) · [GitHub Release](https://github.com/ERerGB/skills-auditor/releases/tag/v0.13.0) · [PR #41](https://github.com/ERerGB/skills-auditor/pull/41) — Discover and pin authenticated workspace catalogs.
 - [0.12.1](0.12.1.md) · Repository version · [PR #39](https://github.com/ERerGB/skills-auditor/pull/39) — Validate the target before accessing private files.
 - [0.12.0](0.12.0.md) · Repository version · [PR #38](https://github.com/ERerGB/skills-auditor/pull/38) — Scope Skill Trace context and private files to a project and environment.
@@ -22,7 +23,3 @@ Each entry links to the PR that introduced the version number, or to the origina
 - [0.3.1](0.3.1.md) · Repository version · Commit [cf75b2f](https://github.com/ERerGB/skills-auditor/commit/cf75b2f3929c14fd9df8b9522a734db48a185e5f) — Detect duplicate skill names inside a bundle during an audit.
 - [0.3.0](0.3.0.md) · Repository version · Commit [b195c60](https://github.com/ERerGB/skills-auditor/commit/b195c609adc7a451ede8539fd2ea05ec3497cc37) — Select discovery sources and sync targets by platform.
 - [0.2.0](0.2.0.md) · Repository version · Commit [06c9b4d](https://github.com/ERerGB/skills-auditor/commit/06c9b4d66f8755961eb7531cd95d017119adc55f) — Run the audit and multi-directory sync through the skills-audit CLI.
-
-## In development
-
-0.14.0.dev0 began in [PR #42](https://github.com/ERerGB/skills-auditor/pull/42) and is a development version.

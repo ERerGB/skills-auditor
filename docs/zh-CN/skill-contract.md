@@ -1,6 +1,6 @@
 # 技能协议与 API 参考
 
-本页的接入、批准、核验与恢复流程适用于 **0.13.0 稳定版**。文末另列 0.14 开发版的协议关系检查。
+本页的接入、批准、核验与恢复流程适用于 **0.14.0 稳定版**。文末另列 本版的协议关系检查。
 
 根技能 [`SKILL.md`](../../SKILL.md) 是以计划优先的代理入口。CLI 和代理技能现在共享一个写入规则：更改技能定义或安装根需要明确的应用授权。
 
@@ -113,6 +113,6 @@ python3 scripts/skills_audit.py --help
 
 ## 检查协议关系
 
-> **仅限 0.14.0.dev0。** 0.13.0 的安装包没有顶层或生命周期下的 `protocol` 子命令。
+> **自 0.14.0 起提供。** 0.13.0 的安装包没有顶层或生命周期下的 `protocol` 子命令。
 
 `skills-audit protocol SKILL.md` 打印版本化的 JSON 报告。使用 `--kind`明确选择主机格式。要检查已安装或历史版本的声明，请使用 `skills-audit lifecycle --project-root PROJECT protocol VERSION_ID`。参见[协议研究与证据合同](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/skill-entry-topology.md#可执行的关系报告)和[报告模式](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/skills_auditor/schemas/protocol-relations-v1.schema.json).

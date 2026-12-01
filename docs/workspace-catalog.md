@@ -1,6 +1,6 @@
 # Authenticated workspace catalog
 
-**Stable 0.13.0** supports client enrollment, discovery, lint, resolution by digest and planning. Publishers can promote a sealed release or return to a retained digest.
+**0.13.0 and later** supports client enrollment, discovery, lint, resolution by digest and planning. Publishers can promote a sealed release or return to a retained digest.
 
 One registry Worker serves enrolled readers from its private D1 binding. The operator controls publication through D1. Each client generates a distinct 256-bit reader credential. D1 stores its SHA-256, client label and workspace. Removing a reader row revokes that credential. Use TLS and keep local profiles owner-only. Each Worker response requests private, no-store caching. Disable public assets, preview URLs and invocation logs for this service.
 
@@ -39,13 +39,13 @@ The initial generation is zero. Staging validates the release, hashes its determ
 
 The per-name `findings` codes retain observed native conflicts and source limitations. A reviewed canonical package can coexist with an observed local override. Its source-tree digest covers file contents, paths and permissions. The portable packet also includes declared required files. A catalog review can be repeated without executing Skill code.
 
-## Account directory and environment subscriptions (development version)
+## Account directory and environment subscriptions (0.14.0)
 
-> **Requires a 0.14.0.dev0 client and a directory-enabled service.** Registration, subscriptions, selection and observation below are unavailable in the 0.13.0 distribution.
+> **Requires a 0.14.0 client and a directory-enabled service.** Registration, subscriptions, selection and observation below are unavailable in the 0.13.0 distribution.
 
 The [project plugin design](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/project-plugin-design.md) describes the proposed user experience for managing reusable procedures and its interaction with running tasks.
 
-The production v0.13.0 service supports immutable releases. The development client also supports a directory-enabled host. Each workspace is an account directory. All enrolled environments can browse its registrations. A fresh environment starts with zero subscriptions. The directory also works before the account publishes its first release.
+The production v0.13.0 service supports immutable releases. The 0.14.0 client also supports a directory-enabled host. Each workspace is an account directory. All enrolled environments can browse its registrations. A fresh environment starts with zero subscriptions. The directory also works before the account publishes its first release.
 
 | Record | Identity and scope | Meaning |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ skills-audit workspace catalog new-id
 skills-audit workspace catalog --profile "$OWNER_PROFILE" register "$SKILL_UUID" --name review --source-file skills/review/SKILL.md
 ```
 
-Run the development CLI on the enrolled target. `list` shows the whole account directory. `select` displays checkboxes and accepts a number to toggle. For scripts, use `subscribe UUID` or `unsubscribe UUID`. Changing a subscription records intent immediately. Native links are reconciled through the existing reviewed plan and apply flow.
+Run the 0.14.0 CLI on the enrolled target. `list` shows the whole account directory. `select` displays checkboxes and accepts a number to toggle. For scripts, use `subscribe UUID` or `unsubscribe UUID`. Changing a subscription records intent immediately. Native links are reconciled through the existing reviewed plan and apply flow.
 
 ```sh
 skills-audit workspace catalog list
