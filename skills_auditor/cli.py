@@ -2217,7 +2217,10 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     from skills_auditor.protocol import SOURCE_KINDS
     protocol = sub.add_parser("protocol", help="Inspect Skill or host relationship evidence as JSON")
     protocol.add_argument("file", type=Path)
-    protocol.add_argument("--kind", choices=SOURCE_KINDS, default="skill")
+    from skills_auditor.protocol_resources import INPUTS
+    mode = protocol.add_mutually_exclusive_group()
+    mode.add_argument("--kind", choices=SOURCE_KINDS, default="skill")
+    mode.add_argument("--resources", choices=INPUTS, help="Inspect resource declarations and local file presence.")
 
     p_integrate = sub.add_parser(
         "integrate",
@@ -2866,8 +2869,12 @@ def _main(prog: Optional[str] = None) -> int:
     if args.command == "protocol":
         from skills_auditor.lifecycle.common import LifecycleError
         from skills_auditor.protocol import inspect_document
+        from skills_auditor.protocol_resources import inspect_resources
         try:
-            report = inspect_document(args.file, args.kind)
+            if args.resources:
+                report = inspect_resources(args.file, args.resources)
+            else:
+                report = inspect_document(args.file, args.kind)
         except (OSError, ValueError, LifecycleError, RecursionError) as error:
             print(f"Cannot inspect protocol document: {error}", file=sys.stderr)
             return 2

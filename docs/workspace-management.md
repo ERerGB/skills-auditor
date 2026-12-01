@@ -280,3 +280,18 @@ trust, context synchronization and telemetry aggregation are excluded. The futur
 design is tracked in [issue #23](https://github.com/ERerGB/skills-auditor/issues/23).
 Skill Trace access evidence, reuse counts and outcome assessment remain distinct;
 this feature does not centrally collect any of them.
+
+### Cursor project discovery
+
+A Cursor workspace installation keeps a verified read-only package snapshot under
+`.cursor/skills/.skills-auditor-local/snapshots/`. The selected name links to the
+entry inside that directory. This preserves package-relative resources and lets
+Cursor list the Skill. An existing installation adopts this layout on its next
+reviewed plan and apply, including when the package bytes are unchanged.
+
+For a project using Cursor with the shared Codex root `.agents/skills`, set
+`"cursor_shared_discovery": true` in its workspace declaration. Plan and apply
+as usual. Disabling the Skill removes its visible link. The ignored cache retains
+package versions locally for reuse. The environment's registry continues to own
+version history and approvals. Verification checks both the retained original
+and the active project copy.

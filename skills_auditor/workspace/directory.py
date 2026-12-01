@@ -167,6 +167,8 @@ def configure(cmds):
     for action in ("list", "select", "observe"):
         command = cmds.add_parser(action)
         command.add_argument("--pin")
+        if action == "select":
+            command.add_argument("--project", help="Check the proposed selection in this registered local project.")
         if action == "list":
             command.add_argument("--project", help="Include this environment's last reported Codex scan.")
         if action == "observe":
@@ -177,7 +179,10 @@ def configure(cmds):
     register.add_argument("--source-file", help="Optional portable relative SKILL.md path.")
     cmds.add_parser("unregister", help="Retire an account registration.").add_argument("skill_id")
     for action in ("subscribe", "unsubscribe"):
-        cmds.add_parser(action).add_argument("skill_id")
+        command = cmds.add_parser(action)
+        command.add_argument("skill_id")
+        if action == "subscribe":
+            command.add_argument("--project", help="Require a passing project preflight before opting in.")
 
 
 def run(args, profile, service):
@@ -193,6 +198,13 @@ def run(args, profile, service):
         else:
             fetch(profile, route, method="DELETE")
         return {"skill_id": key, "registered": op == "register"}
+    if op == "subscribe" and getattr(args, "project", None):
+        data = listing(profile, None)
+        key = skill_uuid(args.skill_id)
+        row = next((r for r in data["skills"] if r["skill_id"] == key), None)
+        if not row or not data["digest"] or not row["entry_name"]:
+            fail("catalog_preflight", "No released project entry is available for this Skill.")
+        return _select_for_project(args, profile, service, args.project, data, row)
     if op in ("subscribe", "unsubscribe"):
         return set_subscription(profile, args.skill_id, op == "subscribe")
     data = listing(profile, args.pin)
@@ -209,6 +221,21 @@ def run(args, profile, service):
         if not answer.isdecimal() or not 1 <= int(answer) <= len(data["skills"]):
             fail("catalog_selection", "Choose a displayed number.")
         row = data["skills"][int(answer) - 1]
+        project = getattr(args, "project", None)
+        if not project and service is not None:
+            state = service.registry.read()
+            local = {name: item for name, item in state["workspaces"].items()
+                     if state["environments"][item["environment"]]["provider"] == "local"}
+            matches = [name for name, item in local.items() if Path.cwd().is_relative_to(Path(item["path"]))]
+            if len(matches) == 1:
+                project = matches[0]
+            elif len(local) == 1:
+                project = next(iter(local))
+            elif local:
+                fail("catalog_environment", "Choose a project with select --project.", projects=sorted(local))
+        if project and pin and row.get("entry_name"):
+            return _select_for_project(args, profile, service, project, data, row)
+        print("Project dependencies unchecked: no local project or published entry. Installation checks run at plan/apply.")
         return set_subscription(profile, row["skill_id"], not row["subscribed"])
     if args.project:
         if pin is None:
@@ -224,3 +251,53 @@ def run(args, profile, service):
         for row in data["skills"]:
             row["native_discovery"] = scan["observations"].get(row["skill_id"], {"state": "unverified"})
     return data
+
+def _select_for_project(args, profile, service, project, account, row):
+    from .catalog import project_plan, resolve
+    local_project(service, project)
+    bundle, _ = resolve(profile, account["digest"])
+    interactive = args.catalog_command == "select"
+    enable = not row["subscribed"] if interactive else True
+    changes = {row["skill_id"]}
+    registered = {r["skill_id"]: r for r in account["skills"]}
+    while True:
+        proposed = dict(account, skills=[dict(r, subscribed=enable) if r["skill_id"] in changes else r
+                                         for r in account["skills"]])
+        result = project_plan(service, [project], bundle, proposed, profile, args.profile, preview=True)["targets"][0]
+        if "error" in result:
+            fail("catalog_preflight", "Cannot check the project.", project=project, error=result["error"])
+        report = result["plan"]
+        missing = set()
+        for check in report["dependencies"]:
+            target = registered.get(check["target"], {}).get("name", check["target"]) if check["kind"] == "skill" else check["target"]
+            print("{} / {}: {} ({}, {})".format(check["skill"], check["step"], target,
+                  "required" if check["required"] else "optional", check["status"]))
+            if (enable and check["required"] and check["kind"] == "skill" and check["status"] == "unselected"
+                    and check["target"] in registered and not registered[check["target"]]["subscribed"]
+                    and registered[check["target"]]["entry_name"]):
+                missing.add(check["target"])
+        missing -= changes
+        if missing and not interactive:
+            fail("catalog_preflight", "Select the required Skills first.", project=project,
+                 required_skill_ids=sorted(missing), findings=report["findings"])
+        if missing:
+            labels = ", ".join(registered[key]["name"] for key in sorted(missing))
+            try:
+                answer = input("Also subscribe this environment to {}? [y/N] ".format(labels))
+            except EOFError:
+                answer = ""
+            if answer.strip().lower() == "y":
+                changes.update(missing)
+                continue
+            return {"status": "unchanged", "project": project, "dependencies": report["dependencies"]}
+        if enable and (report["findings"] or row["entry_name"] not in report["selected"]):
+            fail("catalog_preflight", "The project cannot use this selection.", project=project, findings=report["findings"])
+        break
+    # The hosted service records consent one UUID at a time. Apply prerequisites first;
+    # a retry can reuse earlier successful opt-ins without activating a project.
+    if consent(profile, args.profile, account) != consent(profile, args.profile, listing(profile, account["digest"])):
+        fail("catalog_stale", "Subscriptions changed during preview. Choose again.")
+    for key in sorted(changes - {row["skill_id"]}):
+        set_subscription(profile, key, enable)
+    return {**set_subscription(profile, row["skill_id"], enable), "project": project,
+            "dependencies": report["dependencies"], "related": sorted(changes - {row["skill_id"]})}

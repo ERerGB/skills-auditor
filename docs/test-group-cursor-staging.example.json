@@ -1,0 +1,104 @@
+{
+  "group": "cross-ai",
+  "run_id": "d1742f1db0ef4af282e3cdc8e4e5ae75",
+  "started_at": "2026-11-30T10:32:13.832037+00:00",
+  "wheel_sha256": "d811933980f508265a0f87b286fc122e2ed9f336051978fff518b27dd8b8a212",
+  "skill_sha256": "00a0290505fa0aeede0606d47aa0f9d2319286b204d0ae5975cce9db519b8712",
+  "ai_versions": {
+    "cursor-grok": "2026.11.22-e9042b2"
+  },
+  "checks": [
+    {
+      "scenario": "staging",
+      "step": "dedicated-executor",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "expense",
+      "step": "wheel-A",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "expense",
+      "step": "pin",
+      "expected": "6263f72cc410fcfdb6173c170cebd8e110db8b07c96af393f4a4f053a7182bfd",
+      "observed": "6263f72cc410fcfdb6173c170cebd8e110db8b07c96af393f4a4f053a7182bfd",
+      "status": "passed"
+    },
+    {
+      "scenario": "expense",
+      "step": "account_entries",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "scenario": "expense",
+      "step": "subscriptions",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "scenario": "expense",
+      "step": "fixture_sha256",
+      "expected": "00a0290505fa0aeede0606d47aa0f9d2319286b204d0ae5975cce9db519b8712",
+      "observed": "00a0290505fa0aeede0606d47aa0f9d2319286b204d0ae5975cce9db519b8712",
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor-grok",
+      "step": "effective-grok-model",
+      "expected": "Grok reported by Cursor CLI",
+      "observed": "Grok 4.7 256K Low",
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor-grok",
+      "step": "directory",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor-grok",
+      "step": "tool-read",
+      "expected": "review_field=EXPENSE-QA-7341",
+      "observed": "review_field=EXPENSE-QA-7341",
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor-grok",
+      "step": "cli-completed",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "expense",
+      "step": "cleanup",
+      "expected": {
+        "database_rows_remaining": 0,
+        "revoked_readers": 1,
+        "containers_removed": 1
+      },
+      "observed": {
+        "database_rows_remaining": 0,
+        "revoked_readers": 1,
+        "containers_removed": 1
+      },
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "release_sha256": "6263f72cc410fcfdb6173c170cebd8e110db8b07c96af393f4a4f053a7182bfd",
+  "cursor_catalog": {
+    "acp_models": 49,
+    "cli_models": 274,
+    "requested_model": "grok-4.7-low"
+  }
+}

@@ -163,7 +163,10 @@ def configure(parser):
         command.add_argument("--max-age-seconds", type=int, default=300)
     protocol = commands.add_parser("protocol", help="Inspect relationships declared by one retained version.")
     protocol.add_argument("version_id")
-    protocol.add_argument("--claude-code", action="store_true", help="Include Claude Code frontmatter extensions.")
+    from ..protocol_resources import HOSTS
+    mode = protocol.add_mutually_exclusive_group()
+    mode.add_argument("--resources", choices=HOSTS, help="Inspect resource declarations in the retained entry.")
+    mode.add_argument("--claude-code", action="store_true", help="Include Claude Code frontmatter extensions.")
     inspect = commands.add_parser("inspect", help="Read historical records, not proof of current health.")
     inspect.add_argument("kind", choices=("transaction", "installation", "skill", "receipt", "version", "grant", "verification", "incident", "capture-evidence"))
     inspect.add_argument("identifier")
@@ -385,7 +388,8 @@ def execute(arguments):
             result = preflight(manager, arguments.installation_id, refresh=not arguments.cached, max_age_seconds=arguments.max_age_seconds)
             return result, result["exit_code"]
         if command == "protocol":
-            return manager.protocol_relations(arguments.version_id, claude_code=arguments.claude_code), 0
+            return manager.protocol_relations(arguments.version_id, claude_code=arguments.claude_code,
+                                              resources=arguments.resources), 0
         if command == "inspect":
             if arguments.kind == "incident":
                 return incidents.get_incident(manager, arguments.identifier), 0

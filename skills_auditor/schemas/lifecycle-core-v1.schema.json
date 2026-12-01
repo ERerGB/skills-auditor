@@ -106,6 +106,7 @@
       "type": "object",
       "properties": {
         "schema_version": {"const": "skills-auditor-lifecycle-installation/v1"},
+        "native_snapshot": {"const": true},
         "installation_id": {"$ref": "#/$defs/id"}, "skill_id": {"$ref": "#/$defs/id"},
         "version_id": {"$ref": "#/$defs/hash"}, "target": {"$ref": "#/$defs/path"},
         "name": {"$ref": "#/$defs/name"}, "state": {"$ref": "#/$defs/lifecycle_state"},

@@ -70,6 +70,15 @@ class TestInstalledDistributionSmoke(unittest.TestCase):
         self.assertIn(("references", "../../SKILL.md"),
                       [(edge["relation"], edge["target"]) for edge in report["relations"]])
 
+    def test_resource_check_from_installed_wheel(self) -> None:
+        entry = PROJECT_ROOT / "scripts/test_groups/fixture/expense-review/SKILL.md"
+        result = self.run_process(str(CLI), "protocol", str(entry), "--resources", "cursor")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["host"], "cursor")
+        self.assertEqual([(r["target"], r["status"]) for r in report["resources"]],
+                         [("assets/expense.txt", "file")])
+
     def test_import_resolves_outside_the_source_checkout(self) -> None:
         probe = (
             "import json, pathlib, skills_auditor; "

@@ -27,6 +27,8 @@ Load `SKILLS_AUDITOR_CONFIG` if explicitly configured, then run `skills-audit sk
 | Deliver across filesystems or restore a target | [Locked delivery](#deliver-across-filesystems-and-restore-environments) |
 | Rewrite a Skill manual and learn from execution | [Bounded handbook calibration](docs/handbook-calibration.md) |
 | Inspect an explicitly enabled real-use pilot | `skills-audit handbook-pilot status`; [experimental pilot](docs/handbook-pilot.md) |
+| Inspect a Skill’s resource declarations and local files | [Codex, Cursor, DSH and Grok Build resource checks](docs/skill-resource-protocols.md) |
+| Run one maintenance acceptance group | [Single-entry dependencies, cross-AI and cross-environment tests](docs/test-groups.md) |
 
 For an audit, discover the current host's actual roots. Codex may expose project/user `.agents/skills` and existing `.codex/skills` aliases. Include other hosts only when in scope. A recursive filesystem listing is not native host discovery. Inspect an existing target before choosing adoption versus managed maintenance.
 

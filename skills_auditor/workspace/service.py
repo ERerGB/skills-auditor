@@ -47,7 +47,7 @@ class WorkspaceService:
         return result
 
     def plan(self, workspaces=(), *, legacy_receipts=None, release=None, catalog_release=None, catalog_digest=None,
-             catalog_selected=None, catalog_consent=None):
+             catalog_selected=None, catalog_consent=None, preview=False):
         state = self.registry.read()
         selected = list(workspaces) or sorted(state["workspaces"])
         if not selected or len(selected) != len(set(selected)):
@@ -108,7 +108,8 @@ class WorkspaceService:
         retained = seal({"schema_version": PREFIX + "release/v1", "sources": packets}, "release_id")
         if len(json.dumps(retained).encode()) > MAX_BYTES:
             fail("workspace_capacity", "Aggregate release exceeds the portable transport bound; split the plan.")
-        atomic_json(self.registry.root / "releases" / (retained["release_id"] + ".json"), retained)
+        if not preview:
+            atomic_json(self.registry.root / "releases" / (retained["release_id"] + ".json"), retained)
         targets = []
         for name in selected:
             config = state["workspaces"][name]
@@ -116,6 +117,7 @@ class WorkspaceService:
             try:
                 value = provider(environment, state["environments"][environment]).call("plan", workspace=name,
                     declaration=declarations[name], packets=packets,
+                    **({"preview": True} if preview else {}),
                     **({"catalog_selection": {"entries": catalog_selected, "local_sources": sorted(live_overrides),
                                                "workspace": catalog_consent["workspace"]}} if catalog_selected is not None else {}),
                     legacy_receipts=(legacy_receipts or {}).get(environment, []))
@@ -123,6 +125,8 @@ class WorkspaceService:
             except LifecycleError as error:
                 targets.append({"workspace": name, "environment": environment, "status": "blocked",
                                 "error": {"code": error.code, "message": error.message, "details": error.details}})
+        if preview:
+            return {"targets": targets}
         return self._save_plan({"schema_version": PREFIX + "plan/v1", "registry_digest": digest(state),
             "created_at": utc_now(), "operation": "restore" if release else "deploy",
             **({"catalog_consent": catalog_consent} if catalog_consent else {}),
