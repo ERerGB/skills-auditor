@@ -58,9 +58,7 @@ skills-auditor 是一个本地文件系统工具。其主要风险在于将过�
 ## 依赖和许可
 
 运行时使用 Python 标准库，外加声明的 `tomli` 对 Python 3.9/3.10 的兼容依赖。构建工具声明见
-[`pyproject.toml`](../../pyproject.toml)。项目在
-[`MIT License`](../../LICENSE)
-下分发。
+[`pyproject.toml`](../../pyproject.toml)。项目采用 [Skills Auditor 源码可见许可证 1.0](../../LICENSE)。个人和组织内部可以商用；向外部分发原版或修改版需要事先取得相关著作权人的书面许可。此前按 MIT 发布的代码继续适用 MIT。
 
 ## 采用清单
 

@@ -7,7 +7,7 @@ name = "skills-auditor"
 dynamic = ["version"]
 description = "Plan, apply, and verify local AI skill integrations across agent hosts"
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-Skills-Auditor-1.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = ["markdown-it-py>=3,<4", "PyYAML>=6,<7", "tomli>=2.0.1; python_version < '3.11'"]

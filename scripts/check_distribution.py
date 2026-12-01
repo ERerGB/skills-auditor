@@ -102,7 +102,7 @@ def check_wheel(path: Path) -> None:
 
     required_metadata = {
         f"Version: {VERSION}",
-        "License-Expression: MIT",
+        "License-Expression: LicenseRef-Skills-Auditor-1.0",
         "License-File: LICENSE",
     }
     for line in required_metadata:
