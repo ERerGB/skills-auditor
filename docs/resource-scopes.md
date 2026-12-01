@@ -1,6 +1,6 @@
 # Project resource scopes
 
-On POSIX hosts with no-follow directory descriptors, Skill Trace 0.4.1 exposes an explicit resource resolver through Skills Auditor 0.12.1.
+On POSIX hosts with no-follow directory descriptors, Skill Trace 0.4.1 exposes an explicit resource resolver in Skills Auditor 0.13.0. This capability was introduced in 0.12.1.
 Global Skill instructions stay generic. A project owns its portable context declaration;
 each environment/workspace/Skill binding owns private state. Capture is optional and does not
 authorize or disable resource access. This is an additive opt-in mechanism: existing tools and

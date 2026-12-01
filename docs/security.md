@@ -96,6 +96,8 @@ metadata, without raw prompts or full tool inputs and outputs. See the
 [capture boundary](skill-trace.md#intent-and-current-effects) and
 [plugin trust setup](install.md#review-and-trust-this-plugins-hooks).
 
+<a id="dependency-review" name="dependency-review"></a>
+
 ## Dependencies and license
 
 The runtime uses the Python standard library, plus the declared `tomli`

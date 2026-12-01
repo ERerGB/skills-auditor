@@ -1,7 +1,7 @@
 # skills-auditor chat workflow provenance
 
-- Status: active
-- Promoted as: README hero and proof visual
+- Status: archived
+- Former use: README hero and proof visual
 - Asset: `skills-auditor-chat-workflow.jpg`
 - Created: 2026-07-25
 - Tool: Codex built-in image generation and image editing

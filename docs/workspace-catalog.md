@@ -1,5 +1,7 @@
 # Authenticated workspace catalog
 
+**Stable 0.13.0** supports client enrollment, discovery, lint, resolution by digest and planning. Publishers can promote a sealed release or return to a retained digest.
+
 One registry Worker serves enrolled readers from its private D1 binding. The operator controls publication through D1. Each client generates a distinct 256-bit reader credential. D1 stores its SHA-256, client label and workspace. Removing a reader row revokes that credential. Use TLS and keep local profiles owner-only. Each Worker response requests private, no-store caching. Disable public assets, preview URLs and invocation logs for this service.
 
 ## Released v0.13.0 client
@@ -18,9 +20,30 @@ After enrollment, bind the printed credential **digest** to the intended host an
 
 Register the target project and select published source IDs in its baseline using [workspace management](workspace-management.md). Catalog planning preserves explicit exclusions and captures locally bound project overrides. It rejects conflicting declared baseline provenance. Apply and native verification follow the existing reviewed-plan workflow. Registry availability and native client discovery are separate observations.
 
+## Publishing immutable v1 releases
+
+Use an isolated Worker and a dedicated D1 database. Copy the [example configuration](../services/workspace-registry/wrangler.example.jsonc) into private operator state, set the verified account and database IDs and use the supplied [Worker](../services/workspace-registry/worker.mjs). Apply the [schema](../services/workspace-registry/schema.sql) once to the empty database. Bind a verified enrollment by inserting the client's digest, workspace and unique label into `readers`. Never upload client profiles.
+
+The catalog has one disposition per reviewed name. Only `available` entries can point to a source. Upstream-only items remain on their official update channel. The operator reviews ownership, redistribution scope, package selection, project overrides and the dependency contract before assembling the portable release. The lint attestation binds a private review by SHA-256. Keep raw evidence outside the registry. Use the installed CLI's `workspace catalog lint FILE` to validate the catalog.
+
+The [operator tool](../services/workspace-registry/prepare.py) produces private SQL for the pinned database. Run it with the reviewed CLI installed. Use the selected Wrangler profile and an explicit configuration with every remote operation.
+
+```sh
+python prepare.py --out stage.sql stage private-catalog.json
+wrangler d1 execute "$DB" --config "$CONFIG" --remote --file stage.sql
+python prepare.py --out promote.sql promote "$WORKSPACE" "$SHA256" "$CURRENT_GENERATION"
+wrangler d1 execute "$DB" --config "$CONFIG" --remote --file promote.sql
+```
+
+The initial generation is zero. Staging validates the release, hashes its deterministic compressed bytes, inserts chunks and seals their count and total size. The Worker only serves content with a promotion record. The promotion insert advances the pointer atomically if its expected generation is current. Roll back by promoting a retained digest at the new generation. After an uncertain write, inspect the named release and pointer history before retrying. Verify anonymous, invalid-token and cross-workspace denial before publishing private material.
+
+The per-name `findings` codes retain observed native conflicts and source limitations. A reviewed canonical package can coexist with an observed local override. Its source-tree digest covers file contents, paths and permissions. The portable packet also includes declared required files. A catalog review can be repeated without executing Skill code.
+
 ## Account directory and environment subscriptions (development version)
 
-The [project plugin design](project-plugin-design.md) describes the proposed user experience for managing reusable procedures and its interaction with running tasks.
+> **Requires a 0.14.0.dev0 client and a directory-enabled service.** Registration, subscriptions, selection and observation below are unavailable in the 0.13.0 distribution.
+
+The [project plugin design](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/project-plugin-design.md) describes the proposed user experience for managing reusable procedures and its interaction with running tasks.
 
 The production v0.13.0 service supports immutable releases. The development client also supports a directory-enabled host. Each workspace is an account directory. All enrolled environments can browse its registrations. A fresh environment starts with zero subscriptions. The directory also works before the account publishes its first release.
 
@@ -57,25 +80,6 @@ Project-owned local sources remain explicit. A local baseline or override can us
 After applying an unsubscribe, the project's managed installation is disabled. To use a draft, bind its local source and declare the Skill's project override, then plan and apply for that project. A changed draft produces one `enable-from-source` action that keeps the installation identity and publishes the reviewed draft directly. Later edits require another plan and apply. The environment's cloud subscription stays off. An independently installed native entry at the target remains subject to the existing ownership and conflict checks.
 
 The directory retains historical observations separately from subscription changes. An old scan keeps its timestamp after a checkbox changes. A failed native inspection leaves the last successful receipt available. Codex is the supported observation reporter in this iteration.
-
-## Publishing immutable v1 releases
-
-Use an isolated Worker and a dedicated D1 database. Copy the [example configuration](../services/workspace-registry/wrangler.example.jsonc) into private operator state, set the verified account and database IDs and use the supplied [Worker](../services/workspace-registry/worker.mjs). Apply the [schema](../services/workspace-registry/schema.sql) once to the empty database. Bind a verified enrollment by inserting the client's digest, workspace and unique label into `readers`. Never upload client profiles.
-
-The catalog has one disposition per reviewed name. Only `available` entries can point to a source. Upstream-only items remain on their official update channel. The operator reviews ownership, redistribution scope, package selection, project overrides and the dependency contract before assembling the portable release. The lint attestation binds a private review by SHA-256. Keep raw evidence outside the registry. Use the installed CLI's `workspace catalog lint FILE` to validate the catalog.
-
-The [operator tool](../services/workspace-registry/prepare.py) produces private SQL for the pinned database. Run it with the reviewed CLI installed. Use the selected Wrangler profile and an explicit configuration with every remote operation.
-
-```sh
-python prepare.py --out stage.sql stage private-catalog.json
-wrangler d1 execute "$DB" --config "$CONFIG" --remote --file stage.sql
-python prepare.py --out promote.sql promote "$WORKSPACE" "$SHA256" "$CURRENT_GENERATION"
-wrangler d1 execute "$DB" --config "$CONFIG" --remote --file promote.sql
-```
-
-The initial generation is zero. Staging validates the release, hashes its deterministic compressed bytes, inserts chunks and seals their count and total size. The Worker only serves content with a promotion record. The promotion insert advances the pointer atomically if its expected generation is current. Roll back by promoting a retained digest at the new generation. After an uncertain write, inspect the named release and pointer history before retrying. Verify anonymous, invalid-token and cross-workspace denial before publishing private material.
-
-The per-name `findings` codes retain observed native conflicts and source limitations. A reviewed canonical package can coexist with an observed local override. Its source-tree digest covers file contents, paths and permissions. The portable packet also includes declared required files. A catalog review can be repeated without executing Skill code.
 
 ## Dependency preflight for a project
 
