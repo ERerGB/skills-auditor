@@ -175,7 +175,7 @@ def render(root, host):
         out.parent.mkdir(parents=True)
         out.write_text(header + "\n---\n" + intro + body, encoding="utf-8")
     manifest = read_json(original / ".codex-plugin/plugin.json")
-    manifest.update(version="0.5.1" if host == "claude-code" else "0.5.0", description="Trace skill access and audit project skills with Skills Auditor.")
+    manifest.update(version="0.5.2" if host == "claude-code" else "0.5.0", description="Trace skill access and audit project skills with Skills Auditor.")
     manifest["interface"].update(shortDescription="Trace skill use and audit this project.",
                                  longDescription="Inspect task access records, project skill inventories and duplicate names.",
                                  defaultPrompt="看看这个项目里有没有同名技能")
@@ -192,6 +192,10 @@ def render(root, host):
         write_json(root / ".agents/plugins/marketplace.json", read_json(source / ".agents/plugins/marketplace.json"))
     elif host == "claude-code":
         write_json(plugin / ".claude-plugin/plugin.json", common)
+        write_json(plugin / "hooks/hooks.json", {"hooks": {"UserPromptSubmit": [{"hooks": [{
+            "type": "command", "command": sys.executable,
+            "args": ["-I", "-B", "-m", "skills_auditor.claude_project_prompt"],
+        }]}]}})
         write_json(root / ".claude-plugin/marketplace.json", {
             "name": MARKET, "owner": common["author"],
             "plugins": [{"name": NAME, "source": "./plugins/" + NAME}]})

@@ -30,6 +30,13 @@ confirm enablement in the actual client. Same-name entries from other sources
 require a separate test profile or owner review. Re-run deploy after upgrading
 the CLI. Only the Codex package contains the optional sensor hooks.
 
+Claude Code runs a small command from the installed plugin on each prompt submission
+when plugin hooks are enabled. It matches standalone questions such as “Does this
+project have duplicate skill names?” and supplies the command for a read-only audit
+in the current session directory. Other prompts receive no hook instructions. The
+hook does not store prompts or change access-record collection preferences.
+Settings that disable plugin hooks also disable this routing.
+
 The read-only command `skills-audit plugin audit --host codex --project .` lists
 the current project's scanned skill roots and duplicate paths. Alias paths to one
 manual count once. An empty roots list means no project skill directory exists.
