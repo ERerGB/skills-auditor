@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from grade import FAIL, PASS, UNKNOWN, grade
-from journey import difference, fixture, snapshot
+from journey import difference, fixture, snapshot, QUESTION, HISTORY, FOLLOWUP
 
 
 class Controls(unittest.TestCase):
@@ -35,6 +35,22 @@ class Controls(unittest.TestCase):
             self.assertEqual(grade(expected, obs)["answer"], PASS)
             self.assertEqual(grade(expected, obs)["journey"], UNKNOWN)
             self.assertEqual(grade(expected, {"started": False})["journey"], "not-run")
+
+    def test_cloud_matrix(self):
+        bank = json.loads(Path(__file__).with_name("cloud-questions.json").read_text())
+        jobs = [(row["host"], row["side"], case) for row in bank["matrix"] for case in row["cases"]]
+        self.assertEqual(len(set(jobs)), 19)
+        with tempfile.TemporaryDirectory() as base:
+            for i, (host, side, case) in enumerate(jobs):
+                run = Path(base) / str(i)
+                cwd = fixture(run, host, case, distinct_child=side == "B")
+                expected = json.loads((run / "expected.json").read_text())
+                self.assertEqual(cwd.relative_to(run / "fixture").as_posix(), expected["project"])
+                if case == "child":
+                    self.assertEqual(expected["inventory"], "unique" if side == "B" else "duplicate")
+                    self.assertEqual(expected["skill_count"], 2)
+        self.assertEqual(bank["inventory_prompt"], QUESTION)
+        self.assertEqual(bank["history_prompts"], [HISTORY, FOLLOWUP])
 
     def test_published_receipts(self):
         receipts = json.loads(Path(__file__).with_name("first-run.json").read_text())

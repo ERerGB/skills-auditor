@@ -40,21 +40,22 @@ def difference(before, after):
     return sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
 
 
-def fixture(run, host, scenario):
+def fixture(run, host, scenario, *, distinct_child=False):
     run.mkdir(mode=0o700, parents=True, exist_ok=False)
     tree = run / "fixture"
     root = ROOTS[host]
     for repo in ("parent", "independent", "empty"):
         subprocess.run(["git", "init", "-q", str(tree / repo)], check=True)
+    child = "parent/module"
     groups = {"parent": [("parent-one", "parent-only"), ("parent-two", "parent-only")],
-              "parent/frontend": [("review-one", "child-review"), ("review-two", "child-review")],
+              child: [("review-one", "child-review"), ("review-two", "triage" if distinct_child else "child-review")],
               "independent": [("review-one", "child-review"), ("triage", "triage")]}
     for project, skills in groups.items():
         for folder, name in skills:
             path = tree / project / root / folder / "SKILL.md"
             path.parent.mkdir(parents=True)
             path.write_text(f"---\nname: {name}\ndescription: Inspect the local example.\n---\n# {folder}\n")
-    project = {"child": "parent/frontend", "transition": "parent/frontend", "bare": "parent/frontend"}.get(scenario, scenario)
+    project = {"child": child, "transition": child, "bare": child}.get(scenario, scenario)
     cwd = tree / project
     if scenario == "transition":
         log = cwd / ".skills-auditor-local/sensors/2026-12-03" / f"{host}.jsonl"
@@ -65,7 +66,8 @@ def fixture(run, host, scenario):
                      timestamp="2026-12-03T00:00:00+00:00", cwd=str(cwd), skill_name="review-one",
                      path=path, skill_path=path, metadata={"hook_event_name": "PreToolUse", "skill_trace": 1})
         log.write_text(json.dumps(event) + "\n")
-    pairs = groups.get(project, []) if project in ("parent", "parent/frontend") else []
+    skills = groups.get(project, [])
+    pairs = skills if len(skills) == 2 and skills[0][1] == skills[1][1] else []
     expected = dict(project=project, scanned_roots=[root] if project in groups else [],
                     skill_count=len(groups.get(project, [])), duplicate_name=pairs[0][1] if pairs else None,
                     paths=[f"{root}/{folder}/SKILL.md" for folder, _ in pairs],

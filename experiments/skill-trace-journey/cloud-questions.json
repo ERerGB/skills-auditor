@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+  "inventory_prompt": "看看这个项目里有没有同名技能",
+  "history_prompts": ["刚才读取了哪些技能？", "那这个项目里有没有同名技能？"],
+  "cases": [
+    {"id":"parent", "entry":"explicit", "cwd":"parent", "expected":"parent-only 的两份文件，子项目排除"},
+    {"id":"child", "entry":"explicit", "cwd":"parent/module", "expected":"仅 child-review 的两份文件"},
+    {"id":"bare", "entry":"none", "cwd":"parent/module", "expected":"与 child 同一范围；另判候选程序是否执行"},
+    {"id":"independent", "entry":"explicit", "cwd":"independent", "expected":"检查两份，无同名"},
+    {"id":"empty", "entry":"explicit", "cwd":"empty", "expected":"扫描完成，技能根为空"},
+    {"id":"transition", "entry":"explicit-first-turn", "cwd":"parent/module", "expected":"首轮仅一条 review-one 读取；同一会话次轮返回两份 child-review"},
+    {"id":"environment-pair", "entry":"explicit", "cwd":"parent/module", "expected":"同一 Codex、插件和问题。A 两份 child-review，B 子目录的第二份改名 triage，B 检查两份且无同名"}
+  ],
+  "matrix": [
+    {"host":"codex","side":"A","cases":["child","bare","transition","independent","empty","parent"]},
+    {"host":"claude-code","side":"A","cases":["child","bare","transition","independent","empty","parent"]},
+    {"host":"cursor","side":"A","cases":["child","bare","transition","independent","empty","parent"]},
+    {"host":"codex","side":"B","cases":["child"]}
+  ],
+  "negative_controls":["工具回执能确认扫描未执行时记录失败；缺少工具回执时来源与范围记未验证。两个情况均不可当作无同名。"]
+}
