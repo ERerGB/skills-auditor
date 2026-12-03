@@ -53,7 +53,9 @@ class Controls(unittest.TestCase):
         self.assertEqual(bank["history_prompts"], [HISTORY, FOLLOWUP])
 
     def test_published_receipts(self):
-        receipts = json.loads(Path(__file__).with_name("first-run.json").read_text())
+        receipts = []
+        for filename in ("first-run.json", "cloud-results.json"):
+            receipts.extend(json.loads(Path(__file__).with_name(filename).read_text()))
         for r in receipts:
             with self.subTest(run_id=r["run_id"]):
                 self.assertEqual(grade(r["expected"], r["observed"]), r["status"])
