@@ -21,6 +21,7 @@ PACKAGE_FILES = {
     "skills_auditor/cli.py",
     "skills_auditor/plugin.py",
     "skills_auditor/project_audit.py",
+    "skills_auditor/claude_project_prompt.py",
     "skills_auditor/protocol.py",
     "skills_auditor/protocol_resources.py",
     "skills_auditor/schemas/protocol-skill-resources-v1.schema.json",
