@@ -166,10 +166,16 @@ def render(root, host):
             header = re.sub(r"^description: .*", "description: Route project skill inventories and duplicate "
                             "name checks (同名技能) to Skills Auditor. Inspect local Skill access evidence "
                             "and manage project-bound resources.", header, flags=re.MULTILINE)
+            if host == "claude-code":
+                header += ("\nwhen_to_use: >-\n"
+                           "  Use this skill for current-project skill inventories and duplicate-name questions "
+                           "such as “看看这个项目里有没有同名技能”, even without an explicit plugin mention. "
+                           "Load its read-only audit workflow before searching. This project means the "
+                           "session’s starting directory, including a subproject inside a larger Git repository.")
         out.parent.mkdir(parents=True)
         out.write_text(header + "\n---\n" + intro + body, encoding="utf-8")
     manifest = read_json(original / ".codex-plugin/plugin.json")
-    manifest.update(version="0.5.0", description="Trace skill access and audit project skills with Skills Auditor.")
+    manifest.update(version="0.5.1" if host == "claude-code" else "0.5.0", description="Trace skill access and audit project skills with Skills Auditor.")
     manifest["interface"].update(shortDescription="Trace skill use and audit this project.",
                                  longDescription="Inspect task access records, project skill inventories and duplicate names.",
                                  defaultPrompt="看看这个项目里有没有同名技能")

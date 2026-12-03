@@ -10,6 +10,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import yaml
+
 from skills_auditor import plugin
 from skills_auditor.project_audit import project_audit
 
@@ -24,9 +26,18 @@ class TestPlugin(unittest.TestCase):
         import re
         for host, hooks in (("codex", True), ("cursor", False), ("claude-code", False)):
             root = self.root / host
-            plugin.render(root, host)
+            version = plugin.render(root, host)
+            self.assertEqual(version, "0.5.1" if host == "claude-code" else "0.5.0")
             payload = root if host == "cursor" else root / "plugins/skill-trace"
             self.assertEqual((payload / "hooks/hooks.json").is_file(), hooks)
+            entry = (payload / "skills/skill-trace/SKILL.md").read_text()
+            metadata = yaml.safe_load(entry.split("---", 2)[1])
+            if host == "claude-code":
+                self.assertIn("同名技能", metadata["when_to_use"])
+                self.assertIn("session’s starting directory", metadata["when_to_use"])
+                self.assertFalse(metadata.get("disable-model-invocation", False))
+            else:
+                self.assertNotIn("when_to_use", metadata)
             manuals = sorted((payload / "skills").glob("*/SKILL.md"))
             self.assertEqual(len(manuals), 8)
             for manual in manuals:
@@ -109,7 +120,7 @@ class TestPlugin(unittest.TestCase):
         target = self.root / "claude"
         selector = f"{plugin.NAME}@{plugin.MARKET}"
         ready = {"native_registration": "installed", "enabled": True, "content_matches": True,
-                 "marketplace_registered": True, "native_version": "0.5.0"}
+                 "marketplace_registered": True, "native_version": "0.5.1"}
         missing = dict(ready, native_registration="absent", enabled=None, marketplace_registered=False)
         stale = dict(ready, enabled=False, content_matches=False)
         with patch.object(plugin, "host_state", side_effect=[missing, ready, stale, ready, stale, stale]), \
