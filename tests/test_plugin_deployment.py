@@ -1,7 +1,13 @@
+import io
 import json
+import os
+import shutil
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from skills_auditor import plugin
@@ -74,6 +80,72 @@ class TestPlugin(unittest.TestCase):
             self.assertTrue(result["enabled"])
             self.assertFalse(result["changed"])
             self.assertEqual(native.call_count, 2)
+
+    def test_native_discovery_requires_matching_cached_payload(self):
+        with patch.dict(os.environ, {"CODEX_HOME": str(self.root / "profile")}):
+            for host in ("codex", "claude-code"):
+                target = self.root / host
+                version = plugin.render(target, host)
+                selector = f"{plugin.NAME}@{plugin.MARKET}"
+                source = target / "plugins" / plugin.NAME
+                if host == "codex":
+                    cache = Path(os.environ["CODEX_HOME"]) / "plugins/cache" / plugin.MARKET / plugin.NAME / version
+                    market = {"marketplaces": [{"name": plugin.MARKET, "root": str(target)}]}
+                    installed = {"installed": [{"pluginId": selector, "version": version, "enabled": True}]}
+                else:
+                    cache = target / "test-cache"
+                    market = [{"name": plugin.MARKET, "source": {"path": str(target)}}]
+                    installed = [{"id": "other@elsewhere"}, {"id": selector, "version": version,
+                                  "enabled": True, "scope": "user", "installPath": str(cache)}]
+                shutil.copytree(source, cache)
+                with patch.object(plugin, "native", side_effect=[market, installed] * 2):
+                    state = plugin.host_state(host, target)
+                    self.assertTrue(state["content_matches"])
+                    self.assertEqual(state["loaded_path"], str(cache))
+                    (cache / "skills/skill-trace/SKILL.md").write_text("stale")
+                    self.assertFalse(plugin.host_state(host, target)["content_matches"])
+
+    def test_claude_install_update_enable_and_retry(self):
+        target = self.root / "claude"
+        selector = f"{plugin.NAME}@{plugin.MARKET}"
+        ready = {"native_registration": "installed", "enabled": True, "content_matches": True,
+                 "marketplace_registered": True, "native_version": "0.5.0"}
+        missing = dict(ready, native_registration="absent", enabled=None, marketplace_registered=False)
+        stale = dict(ready, enabled=False, content_matches=False)
+        with patch.object(plugin, "host_state", side_effect=[missing, ready, stale, ready, stale, stale]), \
+                patch.object(plugin, "native") as native:
+            self.assertTrue(plugin.deploy("claude-code", target)["changed"])
+            native.assert_any_call("claude", "plugin", "install", selector, "--scope", "user")
+            self.assertFalse(plugin.deploy("claude-code", target)["changed"])
+            native.assert_any_call("claude", "plugin", "update", selector, "--scope", "user")
+            native.assert_any_call("claude", "plugin", "enable", selector, "--scope", "user")
+            with self.assertRaisesRegex(ValueError, "not confirmed"):
+                plugin.deploy("claude-code", target)
+
+    def test_status_and_audit_command_outputs(self):
+        args = SimpleNamespace(host="cursor", plugin_action="deploy", project=self.root)
+        with patch.object(Path, "home", return_value=self.root):
+            for action in ("deploy", "status", "audit"):
+                args.plugin_action = action
+                with redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(plugin.run(args), 0)
+                data = json.loads(output.getvalue())
+                if action == "status":
+                    self.assertEqual(data["native_registration"], "local-directory")
+                if action == "audit":
+                    self.assertEqual(data["scanned_roots"], [])
+            args.project = self.root / "absent"
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(plugin.run(args), 1)
+
+    def test_native_failure_and_configured_data_root(self):
+        self.assertEqual(plugin.native(sys.executable, "-c", "print('{}')", json_output=True), {})
+        with self.assertRaisesRegex(ValueError, "failed"):
+            plugin.native(sys.executable, "-c", "raise SystemExit(3)")
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(self.root)}):
+            self.assertEqual(plugin.paths("codex"), self.root / "skills-auditor/plugins/codex")
+        with patch.dict(os.environ, {"XDG_DATA_HOME": "relative"}), self.assertRaises(ValueError):
+            plugin.paths("codex")
 
     def skill(self, path, name):
         p = self.root / path / "SKILL.md"
