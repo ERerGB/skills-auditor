@@ -1,10 +1,14 @@
 {
   "hook_event_name": "PreToolUse",
   "session_id": "sess-codex-bash-read",
-  "cwd": "/Users/j.z/code/skills-auditor",
+  "cwd": "/Users/j.z/code/skilltrace-2429c5d25d05bd8e",
   "tool_name": "Bash",
   "tool_input": {
-    "command": "sed -n '1,40p' /Users/j.z/code/skills-auditor/plugins/skill-trace/skills/skill-trace/SKILL.md"
+    "command": "sed -n '1,40p' /Users/j.z/code/skilltrace-2429c5d25d05bd8e/plugins/skill-trace/skills/skill-trace/SKILL.md"
   },
-  "transcript_path": "/Users/j.z/.codex/sessions/2026/06/22/rollout-example.jsonl"
+  "transcript_path": "/Users/j.z/.codex/sessions/2026/06/22/rollout-example.jsonl",
+  "sample_reference": {
+    "label": "Codex skill-read hook event reference",
+    "url": "https://sample-reference.skilltrace.workers.dev/examples/3b7ee66e380a2c0551916d04"
+  }
 }
