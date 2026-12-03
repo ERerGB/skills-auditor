@@ -44,6 +44,13 @@ path = "skills_auditor/_version.py"
 [tool.hatch.build.targets.wheel]
 packages = ["skills_auditor"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"SKILL.md" = "skills_auditor/plugin_data/SKILL.md"
+"skills" = "skills_auditor/plugin_data/skills"
+"docs" = "skills_auditor/plugin_data/docs"
+"plugins/skill-trace" = "skills_auditor/plugin_data/plugins/skill-trace"
+".agents/plugins/marketplace.json" = "skills_auditor/plugin_data/.agents/plugins/marketplace.json"
+
 [tool.hatch.build.targets.sdist]
 include = [
   "/skills_auditor",

@@ -19,6 +19,8 @@ PACKAGE_FILES = {
     "skills_auditor/__main__.py",
     "skills_auditor/_version.py",
     "skills_auditor/cli.py",
+    "skills_auditor/plugin.py",
+    "skills_auditor/project_audit.py",
     "skills_auditor/protocol.py",
     "skills_auditor/protocol_resources.py",
     "skills_auditor/schemas/protocol-skill-resources-v1.schema.json",
@@ -90,7 +92,14 @@ def only_match(root: Path, pattern: str) -> Path:
 def check_wheel(path: Path) -> None:
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
-        missing = PACKAGE_FILES - names
+        plugin_data = "skills_auditor/plugin_data/"
+        plugin_files = {"SKILL.md", ".agents/plugins/marketplace.json",
+                        "plugins/skill-trace/.codex-plugin/plugin.json",
+                        "plugins/skill-trace/skills/skill-trace/SKILL.md",
+                        "plugins/skill-trace/hooks/hooks.json", "plugins/skill-trace/scripts/sensor_hook.py"}
+        plugin_files.update(f"skills/{cycle}/SKILL.md" for cycle in
+                            ("discover", "dedup", "route", "traces", "sync", "close"))
+        missing = (PACKAGE_FILES | {plugin_data + f for f in plugin_files}) - names
         if missing:
             raise SystemExit(f"wheel is missing: {sorted(missing)}")
         metadata_name = only_name(names, ".dist-info/METADATA")

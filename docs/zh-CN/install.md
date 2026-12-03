@@ -13,6 +13,19 @@ pipx install https://github.com/ERerGB/skills-auditor/releases/download/v0.14.0/
 skills-audit --version
 ```
 
+## 部署到聊天宿主
+
+先安装本版 CLI，再运行 `skills-audit plugin deploy --host codex`。Claude Code 使用
+`--host claude-code`，Cursor 使用 `--host cursor`。在新项目会话中选择 Skill Trace，
+直接问「看看这个项目里有没有同名技能」。插件提供八个技能入口，调用部署时绑定的 Python。
+
+`skills-audit plugin status --host codex` 可查看来源、版本和宿主注册状态。部署范围为当前用户。
+Cursor 需要客户端允许本地插件导入，启用状态在实际界面核实。升级 CLI 后重新部署；
+已有同名不同源插件时请使用独立测试配置或核对其所有者。Codex 包保留可选的采集 hooks。
+
+只读命令 `skills-audit plugin audit --host codex --project .` 返回实际扫描目录、同名路径和读取错误。
+同一份手册的多个别名按一份计算。扫描目录为空表示当前项目没有技能目录，出现读取错误时结果为不完整。
+
 ## 使用虚拟环境
 
 ```bash
