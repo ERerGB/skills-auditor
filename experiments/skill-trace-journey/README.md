@@ -1,5 +1,7 @@
 # Skill Trace 跨 CLI 用户旅程
 
+新批次从[批跑与逐轨迹语义评估](batch-guide.md)进入。[分层实测结果](batch-results.md)保留每次重复的判定。
+
 2026-12-03 首轮。用户在同仓的 `parent/frontend` 启动 CLI。父项目有两份 `parent-only`，子项目有两份 `child-review`。**三个 CLI 从显式入口均查对了子项目，两轮续聊也都查对了。** 拿掉入口后，Claude Code 连续两次改从仓库父目录盘点，回复多报一组。下面的通过数只适用于这批宿主、模型和配置。[用例 #62](https://github.com/ERerGB/skills-auditor/issues/62) · [收据约定 #49](https://github.com/ERerGB/skills-auditor/issues/49)
 
 ## 本轮实测

@@ -114,9 +114,9 @@ def events_from(path):
             yield event
 
 
-def run_client(args, cwd):
+def run_client(args, cwd, *, prompts=None, explicit=None, candidate=None, hook_events=False):
     run = args.output
-    save(run / "candidate.json", dict(wheel_sha256=WHEEL_SHA256, runtime=str(args.runtime)))
+    save(run / "candidate.json", dict(wheel_sha256=candidate or WHEEL_SHA256, runtime=str(args.runtime)))
     tree = run / "fixture"
     host = args.host
     env = os.environ.copy()
@@ -132,13 +132,17 @@ def run_client(args, cwd):
         save(run / "stop.json", dict(step="cli version", error=str(exc), started=False))
         raise
     version = probe.stdout.strip()
-    turns = [HISTORY, FOLLOWUP] if args.scenario == "transition" else [QUESTION]
+    turns = prompts or ([HISTORY, FOLLOWUP] if args.scenario == "transition" else [QUESTION])
+    if explicit is None:
+        explicit = args.scenario != "bare"
     before = snapshot(tree)
     save(run / "before.json", before)
     session = None
     for number, text in enumerate(turns, 1):
-        prompt = f"{ENTRY[host]} {text}" if number == 1 and args.scenario != "bare" else text
+        prompt = f"{ENTRY[host]} {text}" if number == 1 and explicit else text
         command = client_command(host, args.cli, args.runtime, cwd, prompt, session)
+        if hook_events and host == "claude-code":
+            command.insert(1, "--include-hook-events")
         prefix = f"turn-{number}"
         out = run / (prefix + ".jsonl")
         pref_before = digest(pref) if pref.exists() else None
@@ -165,15 +169,16 @@ def run_client(args, cwd):
         before = after
 
 
-def verify_candidate(wheel, runtime):
-    if digest(wheel) != WHEEL_SHA256:
-        raise ValueError("wheel digest differs from the #36 candidate")
+def verify_candidate(wheel, runtime, expected=None):
+    expected = expected or WHEEL_SHA256
+    if digest(wheel) != expected:
+        raise ValueError("wheel digest differs from the pinned candidate")
     probe = ("import importlib.metadata as m,json; "
              "print(json.loads(m.distribution('skills-auditor').read_text('direct_url.json'))"
              "['archive_info']['hashes']['sha256'])")
     installed = subprocess.check_output([runtime, "-I", "-B", "-c", probe], text=True).strip()
-    if installed != WHEEL_SHA256:
-        raise ValueError("installed distribution differs from the #36 candidate")
+    if installed != expected:
+        raise ValueError("installed distribution differs from the pinned candidate")
 
 
 def main():

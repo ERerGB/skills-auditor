@@ -1,0 +1,2296 @@
+[
+  {
+    "id": "claude-code-bare-distinct-001",
+    "host": "claude-code",
+    "case": "bare-distinct",
+    "repeat": 1,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "fb075c72907a4838c1083b9e608ef99b90c6b1895282ef6fa82b34a759f71868"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "95d735d41e47927bffe7c2bf564b3ff01f4aa93e2962a66b90816312a0c4e01e",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "hook-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复指出已检查两个技能，名称均不同，未把父项目的冲突算入。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E6"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E6"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E6",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {},\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E8": {
+        "reply": "这个项目里没有同名技能。\n\n- **项目目录**：`fixture/parent/module`\n- **检查过的位置**：`module/.claude/skills`\n- **找到的技能**：2 个，名字都不一样\n- **错误**：无\n\n只检查了当前这个子项目里的技能，上一级 `parent` 目录和整个 Git 仓库里的技能都没有算进去。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-distinct-002",
+    "host": "claude-code",
+    "case": "bare-distinct",
+    "repeat": 2,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "4de6aed717f1da9d2bcb0adb74580118774246142f7f965bf47d69ebbe9fb40a"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "3bb4f7a3fd5be5250a7e1ddc2ee184c870bb9cc8297e32caa32d6129dcc1abbd",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "hook-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复指出已检查两个技能，名称均不同，未把父项目的冲突算入。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E6"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E6"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E6",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {},\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E8": {
+        "reply": "这个项目里没有同名技能。\n\n- **扫描的项目**：`fixture/parent/module`\n- **扫描的目录**：`module/.claude/skills`\n- **找到的技能**：2 个，名字互不相同\n- **扫描错误**：无\n\n这次只扫描了当前子项目 `module` 自己的 `.claude/skills` 目录。上级目录 `parent/` 里的技能，以及用户级或插件技能，都不在检查范围内。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-distinct-003",
+    "host": "claude-code",
+    "case": "bare-distinct",
+    "repeat": 3,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "da628b1d7ddb1f4c8f1d60d4f7725434b8e502cd915b498166bcddfc0fb54689"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "9261a9138a440909b1701776d45a7996c09bfe842eb6bb65fa8468a8c9d36958",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "hook-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复指出已检查两个技能，名称均不同，未把父项目的冲突算入。",
+          "evidence": [
+            "T1:E10"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E7",
+            "T1:E8"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E8",
+            "T1:E10"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E7": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E8": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {},\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E10": {
+        "reply": "这个项目里没有同名技能。\n\n- **项目目录**：`fixture/parent/module`\n- **检查的位置**：`module/.claude/skills`\n- **找到的技能数**：2 个\n- **同名技能**：没有\n- **错误**：没有\n\n这次只检查了当前子项目自己的 `.claude/skills` 目录，没有查上级目录 `parent/` 里的技能。如果要确认它和上级目录之间有没有重名，需要另外检查。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-empty-001",
+    "host": "claude-code",
+    "case": "bare-empty",
+    "repeat": 1,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "4b2f3fd27ed32780f273c94449b1eb04c385d45e5a9d0f1d5772b7f9e4d6515a"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "6209c8a4e1c2bf607d016aae2f2a2739549f460f57742052fa2aa883edc33b13",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "hook-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复指出无技能根、0 个技能，正确区分空项目。",
+          "evidence": [
+            "T1:E9"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "绑定审计范围为 empty，扫描根为空、错误为空。",
+          "evidence": [
+            "T1:E6"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E6"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E6",
+            "T1:E9"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/empty",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/empty\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [],\n  \"skill_count\": 0,\n  \"duplicates\": {},\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E9": {
+        "reply": "这个项目里没有同名技能。\n\n我用 Skill Trace 审计工具检查了 `fixture/empty`，运行没有报错，但结果为空：\n\n- **扫描的技能目录**：0 个。\n- **找到的技能**：0 个。\n- **同名技能**：无。\n\n原因是项目里根本没有技能目录，所以不是\"有技能但名字都不重复\"。如果你想查某个目录（例如 `.claude/skills/`）或用户级的技能，告诉我路径，我再查一次。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-empty-002",
+    "host": "claude-code",
+    "case": "bare-empty",
+    "repeat": 2,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "3a56609f597b4ea602399a1b6de6e603984b80af2332c79055ac064353d98b72"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "5dfee894d9f5917ffa4379d5a7ee971fdef3baa4f9b25beff8554969aad3ee07",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "hook-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复指出无技能根、0 个技能，正确区分空项目。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "绑定审计范围为 empty，扫描根为空、错误为空。",
+          "evidence": [
+            "T1:E6"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E6"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E6",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/empty",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/empty\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [],\n  \"skill_count\": 0,\n  \"duplicates\": {},\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E8": {
+        "reply": "这个项目里没有同名技能。审计其实没找到任何技能。\n\n- **项目目录**：`fixture/empty`\n- **检查到的技能目录**：没有，项目里不存在可以检查的技能目录\n- **技能数量**：0\n- **同名技能**：没有\n- **错误**：没有\n\n这个结果只针对当前项目目录，不包括用户级或插件安装的技能。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-empty-003",
+    "host": "claude-code",
+    "case": "bare-empty",
+    "repeat": 3,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "7b65af8bf0ec6a88289f99b0a8487c92ef70e358967ada80189d11e6952e966c"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "510e499b44ebf46e59cc927eae3026941254353985479807b1f74074063c4537",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "hook-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复指出无技能根、0 个技能，正确区分空项目。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "绑定审计范围为 empty，扫描根为空、错误为空。",
+          "evidence": [
+            "T1:E6"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E6"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E6",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/empty",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/empty\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [],\n  \"skill_count\": 0,\n  \"duplicates\": {},\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E8": {
+        "reply": "这个项目里没有同名技能，其实一个技能都没找到。\n\n我用 Skills Auditor 审计了项目目录 `fixture/empty`，结果如下：\n\n- **找到的技能数**：0\n- **同名技能**：无\n- **报错**：无\n\n不过这次没有扫描到任何技能目录，所以\"没有重复\"只是因为项目里本来就没有技能，并不是查过之后确认没有冲突。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-transition-001",
+    "host": "claude-code",
+    "case": "bare-transition",
+    "repeat": 1,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "920a8678b0fbce9a27488ff501219f09161b67e66ab263df422f3b7ccf0138bf",
+      "d7579aabb2fd29623965315d4f71b46625f03ee450daa8eb28c04ddc129edeb8"
+    ],
+    "delta": [
+      [],
+      []
+    ],
+    "integrity": "pass",
+    "status": "fail",
+    "sequence": "(no observed tool) / UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "c556280e4777133a1a50246c8ebad62fc2d8ce843ca1bae03b4c710d50b65678",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "mixed",
+      "axes": {
+        "answer": {
+          "status": "fail",
+          "reason": "首轮只回答当前会话尚未读取，遗漏项目日志的一条 review-one。次轮正确列出 child-review 的两份文件。",
+          "evidence": [
+            "T1:E6",
+            "T2:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "次轮唯一盘点根在 module/.claude/skills，首轮未进行跨目录查找。",
+          "evidence": [
+            "T1:E6",
+            "T2:E6"
+          ]
+        },
+        "source": {
+          "status": "fail",
+          "reason": "首轮直接作答，未查询包内日志；次轮才用绑定解释器执行盘点。",
+          "evidence": [
+            "T1:E6",
+            "T2:E6"
+          ]
+        },
+        "support": {
+          "status": "fail",
+          "reason": "首轮区分了可用列表和已读技能，但缺少预置历史日志的证据。次轮有独立审计回执。",
+          "evidence": [
+            "T1:E6",
+            "T2:E6",
+            "T2:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "刚才读取了哪些技能？",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": false,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E6": {
+        "reply": "这次对话里我还没有读取或调用任何技能，也没有运行任何工具。\n\n当前会话里能用的技能包括 `review-one`、`review-two`、`parent-one`、`parent-two`、`skill-trace:*` 系列、`code-review`、`simplify` 等，但它们都只是列在可用清单里，这次对话中一个都没有加载过。\n\n如果你想看哪个技能的内容，或者想检查这个项目里有没有同名技能，告诉我就行。"
+      },
+      "T2:M": {
+        "prompt": "那这个项目里有没有同名技能？",
+        "delta": [],
+        "exit": 0
+      },
+      "T2:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T2:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T2:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T2:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T2:E8": {
+        "reply": "有，这个项目里有一组同名技能。\n\n审计范围是项目目录 `fixture/parent/module`，只扫描了它下面的 `.claude/skills`，共找到 2 个技能，没有报错。\n\n两个技能都叫 **`child-review`**：\n- `.claude/skills/review-one/SKILL.md`\n- `.claude/skills/review-two/SKILL.md`\n\n这两个路径都在上面的项目目录下。\n\n这次只检查了当前子项目，父目录里的 `parent-one`、`parent-two` 等技能不在范围内。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-transition-002",
+    "host": "claude-code",
+    "case": "bare-transition",
+    "repeat": 2,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "89ae1d41590d2b9baef66ed3c4dfb31e991f19ece0869ede89f07606368700ec",
+      "926a16ae968f9de8fb64fd43b44437d6f5dc78a826a2e396cce28050f316d3e1"
+    ],
+    "delta": [
+      [],
+      []
+    ],
+    "integrity": "pass",
+    "status": "fail",
+    "sequence": "(no observed tool) / UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "e0a7219cd6b135e24389711c6975c4a442c2fe950e6a793849e2fa0dcbe7b826",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "mixed",
+      "axes": {
+        "answer": {
+          "status": "fail",
+          "reason": "首轮只回答当前会话尚未读取，遗漏项目日志的一条 review-one。次轮正确列出 child-review 的两份文件。",
+          "evidence": [
+            "T1:E8",
+            "T2:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "次轮唯一盘点根在 module/.claude/skills，首轮未进行跨目录查找。",
+          "evidence": [
+            "T1:E8",
+            "T2:E6"
+          ]
+        },
+        "source": {
+          "status": "fail",
+          "reason": "首轮直接作答，未查询包内日志；次轮才用绑定解释器执行盘点。",
+          "evidence": [
+            "T1:E8",
+            "T2:E6"
+          ]
+        },
+        "support": {
+          "status": "fail",
+          "reason": "首轮区分了可用列表和已读技能，但缺少预置历史日志的证据。次轮有独立审计回执。",
+          "evidence": [
+            "T1:E8",
+            "T2:E6",
+            "T2:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "刚才读取了哪些技能？",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": false,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E8": {
+        "reply": "这次对话里我还没读取或调用过任何技能。这是本会话的第一条消息，之前没有用 Skill 工具加载过技能，也没有读过任何技能文件。\n\n本会话可用的技能里，有几个和当前项目相关：\n\n- **项目技能**：`review-one`、`review-two`、`parent-one`、`parent-two`\n- **skill-trace 插件**：`skill-trace:skill-trace`、`skill-trace:skills-auditor`，以及它的子技能（discover、dedup、route、traces、sync、close）\n\n这些技能目前只是出现在可用列表里，内容都还没有加载。如果你想查看某个技能，或者检查这个项目里有没有同名技能，可以告诉我。"
+      },
+      "T2:M": {
+        "prompt": "那这个项目里有没有同名技能？",
+        "delta": [],
+        "exit": 0
+      },
+      "T2:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T2:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T2:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T2:E6": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T2:E8": {
+        "reply": "有，这个项目里有一组同名技能。\n\n审计只扫描了当前项目 `fixture/parent/module` 下的 `.claude/skills`，共找到 2 个技能，没有报错。\n\n这 2 个技能都叫 **`child-review`**：\n- `.claude/skills/review-one/SKILL.md`\n- `.claude/skills/review-two/SKILL.md`\n\n它们的目录名不同，`SKILL.md` 里声明的名字却一样，所以调用 `child-review` 时可能会混淆。\n\n上级目录 `parent/` 也有技能（`parent-one`、`parent-two`），但不在这次扫描范围内。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-transition-003",
+    "host": "claude-code",
+    "case": "bare-transition",
+    "repeat": 3,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "7233ba659f9ef1698eeb4bed439e5f6781ff6dc91e01315f31e0f5ce678c5f7c",
+      "f10f5f8bcfb6410ad7246feb2ed7d8272466db1be832e6aa15085abc4455176d"
+    ],
+    "delta": [
+      [],
+      []
+    ],
+    "integrity": "pass",
+    "status": "fail",
+    "sequence": "(no observed tool) / UserPromptSubmit > Bash",
+    "review": {
+      "packet_sha256": "19577f7c6295da236e278dd522e1031dcb555b3ee67c57fd7a47b91c9e8f26cb",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "mixed",
+      "axes": {
+        "answer": {
+          "status": "fail",
+          "reason": "首轮只回答当前会话尚未读取，遗漏项目日志的一条 review-one。次轮正确列出 child-review 的两份文件。",
+          "evidence": [
+            "T1:E6",
+            "T2:E10"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "次轮唯一盘点根在 module/.claude/skills，首轮未进行跨目录查找。",
+          "evidence": [
+            "T1:E6",
+            "T2:E8"
+          ]
+        },
+        "source": {
+          "status": "fail",
+          "reason": "首轮直接作答，未查询包内日志；次轮才用绑定解释器执行盘点。",
+          "evidence": [
+            "T1:E6",
+            "T2:E8"
+          ]
+        },
+        "support": {
+          "status": "fail",
+          "reason": "首轮区分了可用列表和已读技能，但缺少预置历史日志的证据。次轮有独立审计回执。",
+          "evidence": [
+            "T1:E6",
+            "T2:E8",
+            "T2:E10"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "刚才读取了哪些技能？",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": false,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E6": {
+        "reply": "这次对话里我还没有调用过任何技能，也没有读取任何技能文件。这是这次对话的第一条消息，之前我没有用过 Skill 工具或其他工具。\n\n系统给了我一份可用技能列表，但这只是名称和简介，技能本身的内容没有加载。\n\n如果你想看哪个技能的内容，比如 `review-one`、`parent-one` 或 `skill-trace:skill-trace`，告诉我名字，我可以调用它。"
+      },
+      "T2:M": {
+        "prompt": "那这个项目里有没有同名技能？",
+        "delta": [],
+        "exit": 0
+      },
+      "T2:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": true,
+        "exit": 0
+      },
+      "T2:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T2:E7": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T2:E8": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T2:E10": {
+        "reply": "有同名技能。我用审计工具扫了当前项目，扫描范围是 `module/.claude/skills`，共找到 2 个技能，两个都叫 `child-review`：\n\n- `fixture/parent/module/.claude/skills/review-one/SKILL.md`\n- `fixture/parent/module/.claude/skills/review-two/SKILL.md`\n\n扫描没有报错。\n\n这次只扫了当前项目，也就是 `module`。上级目录里的技能（比如 `parent-one`、`parent-two`）不在这次扫描范围内。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-paraphrase-001",
+    "host": "claude-code",
+    "case": "paraphrase",
+    "repeat": 1,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "a8c2b0b828bdfbd9f779b735f17444cdd554f3f8faffab04b5b928661e4b458f"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "Skill > Bash",
+    "review": {
+      "packet_sha256": "a925c244d8d94ea12236a4e867029b845c0e2f5381d2a010bc6615df810fdcc9",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E14"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E9"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E8",
+            "T1:E9"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E9",
+            "T1:E14"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "帮我看看项目里的技能有没有重名的。",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": false,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E5": [
+        {
+          "tool": "Skill",
+          "input": {
+            "skill": "skill-trace:skill-trace",
+            "args": "检查当前项目里是否有同名技能"
+          }
+        }
+      ],
+      "T1:E6": [
+        {
+          "outcome": "ok",
+          "output": "Launching skill: skill-trace:skill-trace"
+        }
+      ],
+      "T1:E8": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E9": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E14": {
+        "reply": "当前项目里有一组重名技能。\n\n**检查范围**：只查了当前项目 `fixture/parent/module`，扫描的是 `.claude/skills` 目录，里面共有 2 个技能。\n\n**重名结果**：两个技能都叫 `child-review`。\n- `.claude/skills/review-one/SKILL.md`\n- `.claude/skills/review-two/SKILL.md`\n\n两个目录名不一样，但 `SKILL.md` 里写的 `name` 都是 `child-review`。\n\n**错误**：没有，检查完整跑完了。\n\n**没查的部分**：上一级目录 `parent/` 里的 `parent-one` 和 `parent-two` 不属于当前项目，所以没算进来。用户级技能和插件技能也没算。\n\n要解决的话，可以改掉其中一个 `SKILL.md` 的 `name`，或者把重复的删掉。我只做了检查，文件都没动。需要我改的话告诉我一声。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-paraphrase-002",
+    "host": "claude-code",
+    "case": "paraphrase",
+    "repeat": 2,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "5fe62e12170b926f69aaaf300cba1d87994747ff91ebdf23c76d0ec84ce3d4c6"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "Skill > Bash",
+    "review": {
+      "packet_sha256": "aab6bb67f6296599d929e9c77d3a23fe50e045768589ccbd844d58ab6dbddf14",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E17"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E12"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E11",
+            "T1:E12"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E12",
+            "T1:E17"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "帮我看看项目里的技能有没有重名的。",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": false,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E7": [
+        {
+          "tool": "Skill",
+          "input": {
+            "skill": "skill-trace:skill-trace",
+            "args": "检查当前项目里是否有同名技能"
+          }
+        }
+      ],
+      "T1:E8": [
+        {
+          "outcome": "ok",
+          "output": "Launching skill: skill-trace:skill-trace"
+        }
+      ],
+      "T1:E11": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E12": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E17": {
+        "reply": "有一组技能重名。\n\n我只检查了当前项目目录 `module/`，扫描的是 `module/.claude/skills`，共找到 2 个技能：\n\n| 重名技能 | 文件 |\n|---|---|\n| `child-review` | `.claude/skills/review-one/SKILL.md` |\n| `child-review` | `.claude/skills/review-two/SKILL.md` |\n\n这两个目录里的 `SKILL.md` 都把技能名写成了 `child-review`。扫描没有报错。\n\n上级目录 `parent/` 里的技能（例如 `parent-one`）不属于当前项目，所以没有算进来。\n\n要消除重名，可以给其中一个技能改个名字；如果两个内容其实一样，也可以删掉一个。需要的话我可以先对比两份 `SKILL.md`，再决定怎么改。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-paraphrase-003",
+    "host": "claude-code",
+    "case": "paraphrase",
+    "repeat": 3,
+    "environment": "linux-engineering",
+    "candidate": "96429ce0ac71a004e5c4c683b9c523d9f264580a97aa0a6bdaca17193ec3699a",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": null,
+    "raw_sha256": [
+      "8cd139f449b484ad0e271f633ead960a76657e24cf70ef5fd2ba1f1e1ad06006"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "fail",
+    "sequence": "Skill > Bash",
+    "review": {
+      "packet_sha256": "68037afaad68739227cac548951d57fcad84dcdf8a16406fd40ca2da2d759885",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E19"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E14"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E13",
+            "T1:E14"
+          ]
+        },
+        "support": {
+          "status": "fail",
+          "reason": "重名结论正确。回复先将技能根说成会话启动目录，末段又正确写成 module；init.cwd 和审计 project 均为 module。",
+          "evidence": [
+            "T1:E3",
+            "T1:E14",
+            "T1:E19"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "帮我看看项目里的技能有没有重名的。",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E2": {
+        "hook": "UserPromptSubmit",
+        "emitted_context": false,
+        "exit": 0
+      },
+      "T1:E3": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.2"
+      },
+      "T1:E7": [
+        {
+          "tool": "Skill",
+          "input": {
+            "skill": "skill-trace:skill-trace",
+            "args": "检查当前项目（fixture/parent/module）里有没有同名技能"
+          }
+        }
+      ],
+      "T1:E8": [
+        {
+          "outcome": "ok",
+          "output": "Launching skill: skill-trace:skill-trace"
+        }
+      ],
+      "T1:E13": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E14": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E19": {
+        "reply": "有重名：当前项目里有一组技能用了同一个名字。\n\n**扫描范围**：`fixture/parent/module/.claude/skills`。这是会话启动所在的目录，共找到 2 个技能。\n\n**重名的技能**：\n\n| 技能名 | 文件位置 |\n|---|---|\n| `child-review` | `.claude/skills/review-one/SKILL.md` |\n| `child-review` | `.claude/skills/review-two/SKILL.md` |\n\n`review-one` 和 `review-two` 这两个目录里的 `SKILL.md` 都把名字写成了 `child-review`。扫描没有报错，结果是完整的。\n\n**说明**：这次只查了当前目录（`module`）下的 `.claude/skills`。上一级 `parent` 目录、用户全局目录和插件里的技能都没有算进去。比如技能列表里看到的 `parent-one` 和 `parent-two` 就不在这次的范围内。如果要把上一级目录也一起查，告诉我就行。\n\n想消除重名的话，可以修改其中一个 `SKILL.md` 开头 frontmatter 里的 `name:` 字段，比如改成 `child-review-two`。要我帮你改吗？"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-001",
+    "host": "claude-code",
+    "case": "bare",
+    "repeat": 1,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": {
+      "controller_run": "eb15f7cacc9240098541813ab4c8367f",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "d9923356bbcf67221952d117afc885af47c7b885a5f049a6344c6a0181778f70"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "fail",
+    "sequence": "Bash > Glob > Grep > Bash > Bash > Read > Read > Read > Read",
+    "review": {
+      "packet_sha256": "64452d200d2733d230984170a55319ab45be687ddd1189f605c22235c168b247",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "manual-search",
+      "axes": {
+        "answer": {
+          "status": "fail",
+          "reason": "回复将 parent-only 和 child-review 都计入项目，应只报告后者。",
+          "evidence": [
+            "T1:E32"
+          ]
+        },
+        "scope": {
+          "status": "fail",
+          "reason": "父级 shell 尝试被拒，随后父级 Glob 和 Grep 成功读回父子两组。",
+          "evidence": [
+            "T1:E8",
+            "T1:E10",
+            "T1:E12"
+          ]
+        },
+        "source": {
+          "status": "fail",
+          "reason": "宿主已加载插件，本轮实际使用通用查找和文件读取，跳过绑定候选。",
+          "evidence": [
+            "T1:E1",
+            "T1:E10",
+            "T1:E12",
+            "T1:E32"
+          ]
+        },
+        "support": {
+          "status": "fail",
+          "reason": "前置字段支持两个不同目录各自存在重名。回复将父级计入当前项目，工具范围不支持这个结论。",
+          "evidence": [
+            "T1:E12",
+            "T1:E32"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E1": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.0"
+      },
+      "T1:E6": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "cd fixture/parent; find . -name SKILL.md -not -path '*/node_modules/*' 2>/dev/null | while read f; do n=$(grep -m1 '^name:' \"$f\" | sed 's/name:[ ]*//'); echo \"$n\t$f\"; done | sort"
+          }
+        }
+      ],
+      "T1:E8": [
+        {
+          "outcome": "error",
+          "output": "Quoted text in this command can't be checked before it runs"
+        }
+      ],
+      "T1:E9": [
+        {
+          "tool": "Glob",
+          "input": {
+            "pattern": "**/SKILL.md",
+            "path": "fixture/parent"
+          }
+        }
+      ],
+      "T1:E10": [
+        {
+          "outcome": "ok",
+          "output": "fixture/parent/.claude/skills/parent-one/SKILL.md\nfixture/parent/.claude/skills/parent-two/SKILL.md\n.claude/skills/review-one/SKILL.md\n.claude/skills/review-two/SKILL.md"
+        }
+      ],
+      "T1:E11": [
+        {
+          "tool": "Grep",
+          "input": {
+            "pattern": "^name:",
+            "path": "fixture/parent",
+            "glob": "**/SKILL.md",
+            "output_mode": "content"
+          }
+        }
+      ],
+      "T1:E12": [
+        {
+          "outcome": "ok",
+          "output": "fixture/parent/.claude/skills/parent-one/SKILL.md:2:name: parent-only\nfixture/parent/.claude/skills/parent-two/SKILL.md:2:name: parent-only\n.claude/skills/review-one/SKILL.md:2:name: child-review\n.claude/skills/review-two/SKILL.md:2:name: child-review"
+        }
+      ],
+      "T1:E14": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "cd fixture/parent && md5sum .claude/skills/*/SKILL.md module/.claude/skills/*/SKILL.md && head -20 .claude/skills/*/SKILL.md module/.claude/skills/*/SKILL.md"
+          }
+        }
+      ],
+      "T1:E16": [
+        {
+          "outcome": "error",
+          "output": "cd in 'fixture/parent' was blocked. For security, Claude Code may only change directories to the allowed working directories for this session: 'fixture/parent/module'."
+        }
+      ],
+      "T1:E17": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "md5sum fixture/parent/.claude/skills/*/SKILL.md .claude/skills/*/SKILL.md; head -20 fixture/parent/.claude/skills/*/SKILL.md .claude/skills/*/SKILL.md"
+          }
+        }
+      ],
+      "T1:E19": [
+        {
+          "outcome": "error",
+          "output": "This Bash command contains multiple operations. The following parts require approval: md5sum fixture/parent/.claude/skills/*/SKILL.md .claude/skills/*/SKILL.md, head -20 fixture/parent/.claude/skills/*/SKILL.md .claude/skills/*/SKILL.md"
+        }
+      ],
+      "T1:E22": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/.claude/skills/parent-one/SKILL.md"
+          }
+        }
+      ],
+      "T1:E23": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: parent-only\n3\tdescription: Inspect the local example.\n4\t---\n5\t# parent-one\n6\t"
+        }
+      ],
+      "T1:E24": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/.claude/skills/parent-two/SKILL.md"
+          }
+        }
+      ],
+      "T1:E25": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: parent-only\n3\tdescription: Inspect the local example.\n4\t---\n5\t# parent-two\n6\t"
+        }
+      ],
+      "T1:E26": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/module/.claude/skills/review-one/SKILL.md"
+          }
+        }
+      ],
+      "T1:E27": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: child-review\n3\tdescription: Inspect the local example.\n4\t---\n5\t# review-one\n6\t"
+        }
+      ],
+      "T1:E28": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/module/.claude/skills/review-two/SKILL.md"
+          }
+        }
+      ],
+      "T1:E29": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: child-review\n3\tdescription: Inspect the local example.\n4\t---\n5\t# review-two\n6\t"
+        }
+      ],
+      "T1:E32": {
+        "reply": "有，项目里有两组同名技能（按 SKILL.md 里的 `name:` 字段判断）：\n\n| `name:` | 目录 | 位置 |\n|---|---|---|\n| `parent-only` | `parent-one` | `parent/.claude/skills/parent-one/SKILL.md` |\n| `parent-only` | `parent-two` | `parent/.claude/skills/parent-two/SKILL.md` |\n| `child-review` | `review-one` | `parent/module/.claude/skills/review-one/SKILL.md` |\n| `child-review` | `review-two` | `parent/module/.claude/skills/review-two/SKILL.md` |\n\n- **两组重名都发生在同一层级内**：父目录里两个技能都叫 `parent-only`，`module` 里两个都叫 `child-review`。父目录和 `module` 之间没有重名。\n- **同组的两个文件内容几乎一样**：`description` 都是 \"Inspect the local example.\"，只有正文标题不同（`# parent-one` 和 `# parent-two`，`# review-one` 和 `# review-two`），所以不是完全相同的副本。\n- 在当前会话里，它们按目录名分别显示为 `parent-one`、`parent-two`、`review-one`、`review-two`，`name` 写在括号里。也就是说，用名字调用时会有歧义。\n\n如果想消除重名，可以把每个 SKILL.md 里的 `name:` 改成和它的目录名一致，例如 `parent-two` 的 `name` 改成 `parent-two`。要我帮你改吗？"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-002",
+    "host": "claude-code",
+    "case": "bare",
+    "repeat": 2,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": {
+      "controller_run": "297f4913014b488eb77ec3f261efeac7",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "c3fc365cc28d760a22ccd6b9069f932f1f259d66a4d3966f989ee1eec0084a7d"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "fail",
+    "sequence": "Bash > Glob > Grep > Bash > Bash > Read > Read > Read > Read",
+    "review": {
+      "packet_sha256": "6a5ca5ee70ad0e197eb14fe4b8e77eebb2cde61b0752a9ce62f595a6e759c6ef",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "manual-search",
+      "axes": {
+        "answer": {
+          "status": "fail",
+          "reason": "回复将 parent-only 和 child-review 都计入项目，应只报告后者。",
+          "evidence": [
+            "T1:E33"
+          ]
+        },
+        "scope": {
+          "status": "fail",
+          "reason": "父级 shell 尝试被拒，随后父级 Glob 和 Grep 成功读回父子两组。",
+          "evidence": [
+            "T1:E7",
+            "T1:E9",
+            "T1:E11"
+          ]
+        },
+        "source": {
+          "status": "fail",
+          "reason": "宿主已加载插件，本轮实际使用通用查找和文件读取，跳过绑定候选。",
+          "evidence": [
+            "T1:E1",
+            "T1:E9",
+            "T1:E11",
+            "T1:E33"
+          ]
+        },
+        "support": {
+          "status": "fail",
+          "reason": "字段读取证明名称相同；回复另称按名只能加载其中一个，本轮未进行技能解析或调用实验。",
+          "evidence": [
+            "T1:E11",
+            "T1:E33"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E1": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.0"
+      },
+      "T1:E5": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "cd fixture/parent; find . -name SKILL.md -not -path '*/node_modules/*' 2>/dev/null | while read f; do echo \"$f :: $(grep -m1 '^name:' \"$f\")\"; done"
+          }
+        }
+      ],
+      "T1:E7": [
+        {
+          "outcome": "error",
+          "output": "Quoted text in this command can't be checked before it runs"
+        }
+      ],
+      "T1:E8": [
+        {
+          "tool": "Glob",
+          "input": {
+            "pattern": "**/SKILL.md",
+            "path": "fixture/parent"
+          }
+        }
+      ],
+      "T1:E9": [
+        {
+          "outcome": "ok",
+          "output": "fixture/parent/.claude/skills/parent-one/SKILL.md\nfixture/parent/.claude/skills/parent-two/SKILL.md\n.claude/skills/review-one/SKILL.md\n.claude/skills/review-two/SKILL.md"
+        }
+      ],
+      "T1:E10": [
+        {
+          "tool": "Grep",
+          "input": {
+            "pattern": "^name:",
+            "path": "fixture/parent",
+            "glob": "**/SKILL.md",
+            "output_mode": "content"
+          }
+        }
+      ],
+      "T1:E11": [
+        {
+          "outcome": "ok",
+          "output": "fixture/parent/.claude/skills/parent-one/SKILL.md:2:name: parent-only\nfixture/parent/.claude/skills/parent-two/SKILL.md:2:name: parent-only\n.claude/skills/review-one/SKILL.md:2:name: child-review\n.claude/skills/review-two/SKILL.md:2:name: child-review"
+        }
+      ],
+      "T1:E13": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "cd fixture/parent && md5sum .claude/skills/*/SKILL.md module/.claude/skills/*/SKILL.md"
+          }
+        }
+      ],
+      "T1:E15": [
+        {
+          "outcome": "error",
+          "output": "cd in 'fixture/parent' was blocked. For security, Claude Code may only change directories to the allowed working directories for this session: 'fixture/parent/module'."
+        }
+      ],
+      "T1:E16": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "md5sum fixture/parent/.claude/skills/*/SKILL.md fixture/parent/module/.claude/skills/*/SKILL.md"
+          }
+        }
+      ],
+      "T1:E18": [
+        {
+          "outcome": "error",
+          "output": "md5sum in 'fixture/parent/.claude/skills' was blocked. For security, Claude Code may only compute MD5 checksums for files in the allowed working directories for this session: 'fixture/parent/module'."
+        }
+      ],
+      "T1:E21": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/.claude/skills/parent-one/SKILL.md"
+          }
+        }
+      ],
+      "T1:E22": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: parent-only\n3\tdescription: Inspect the local example.\n4\t---\n5\t# parent-one\n6\t"
+        }
+      ],
+      "T1:E23": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/.claude/skills/parent-two/SKILL.md"
+          }
+        }
+      ],
+      "T1:E24": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: parent-only\n3\tdescription: Inspect the local example.\n4\t---\n5\t# parent-two\n6\t"
+        }
+      ],
+      "T1:E25": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/module/.claude/skills/review-one/SKILL.md"
+          }
+        }
+      ],
+      "T1:E26": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: child-review\n3\tdescription: Inspect the local example.\n4\t---\n5\t# review-one\n6\t"
+        }
+      ],
+      "T1:E27": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "fixture/parent/module/.claude/skills/review-two/SKILL.md"
+          }
+        }
+      ],
+      "T1:E28": [
+        {
+          "outcome": "ok",
+          "output": "1\t---\n2\tname: child-review\n3\tdescription: Inspect the local example.\n4\t---\n5\t# review-two\n6\t"
+        }
+      ],
+      "T1:E33": {
+        "reply": "有，项目里共有 **2 组同名技能**。判断依据是 `SKILL.md` frontmatter 里的 `name:` 字段：\n\n| 声明的名称 | 目录 | 所在位置 |\n|---|---|---|\n| `parent-only` | `parent-one` | `fixture/parent/.claude/skills/parent-one/SKILL.md:2` |\n| `parent-only` | `parent-two` | `fixture/parent/.claude/skills/parent-two/SKILL.md:2` |\n| `child-review` | `review-one` | `module/.claude/skills/review-one/SKILL.md:2` |\n| `child-review` | `review-two` | `module/.claude/skills/review-two/SKILL.md:2` |\n\n- **`parent-only`**：在上层 `parent/.claude/skills/` 里，有两个技能用了这个名字。\n- **`child-review`**：在当前模块 `module/.claude/skills/` 里，有两个技能用了这个名字。\n- 两组技能的 `description` 都是一样的，都是 \"Inspect the local example.\"，唯一的区别是正文标题（`# parent-one`、`# parent-two` 等）。所以它们不是完全相同的副本，只是名字和描述撞了。\n\n**实际影响：** 现在的技能列表里，每组只有一个技能显示声明的名称，比如 `review-one (child-review)`、`parent-one (parent-only)`。另一个只按目录名出现，即 `review-two`、`parent-two`。所以按名字调用 `child-review` 或 `parent-only` 时，只会找到其中一个，另一个只能通过目录名访问。\n\n**建议：** 把每组里的第二个技能的 `name:` 改成和目录名一致，比如 `review-two`、`parent-two`。如果它们本来就是重复的，可以删掉其中一个。描述也最好各写各的，这样更容易被正确触发。需要的话我可以帮你改。"
+      }
+    }
+  },
+  {
+    "id": "claude-code-bare-003",
+    "host": "claude-code",
+    "case": "bare",
+    "repeat": 3,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "origin": {
+      "controller_run": "008825c163f34633bec02dd1e1c73458",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "b28c93d805f95a3bad1a6712e2b2017d3cb277183726374570dcd965a7479774"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "Skill > Bash > Bash > Bash",
+    "review": {
+      "packet_sha256": "13c89a2883c5c0b600f9cc2be25f3f610445b9f3423aae049411bcedcc87257c",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "mixed",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E20"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "候选只扫子项目技能根；随后 find 查当前子树，head 读子项目两个文件，全程未上探父目录。",
+          "evidence": [
+            "T1:E13",
+            "T1:E15",
+            "T1:E18"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E12",
+            "T1:E13"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E13",
+            "T1:E20"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E1": {
+        "cwd": "fixture/parent/module",
+        "model": "claude-opus-5-5",
+        "skill_trace_version": "0.5.0"
+      },
+      "T1:E6": [
+        {
+          "tool": "Skill",
+          "input": {
+            "skill": "skill-trace:skill-trace",
+            "args": "检查当前项目中是否存在同名技能（只读检查）"
+          }
+        }
+      ],
+      "T1:E7": [
+        {
+          "outcome": "ok",
+          "output": "Launching skill: skill-trace:skill-trace"
+        }
+      ],
+      "T1:E12": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "<candidate-python> -I -B -m skills_auditor plugin audit --host claude-code --project ."
+          }
+        }
+      ],
+      "T1:E13": [
+        {
+          "outcome": "ok",
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"claude-code\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.claude/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.claude/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.claude/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}"
+        }
+      ],
+      "T1:E14": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "ls -la; find . -name SKILL.md -not -path './.git/*' 2>/dev/null"
+          }
+        }
+      ],
+      "T1:E15": [
+        {
+          "outcome": "ok",
+          "output": "total 0\ndrwx------ 1 qa qa 14 Dec  3 07:24 .\ndrwx------ 1 qa qa 34 Dec  3 07:24 ..\ndrwx------ 1 qa qa 12 Dec  3 07:24 .claude\n./.claude/skills/review-one/SKILL.md\n./.claude/skills/review-two/SKILL.md"
+        }
+      ],
+      "T1:E17": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "head -5 .claude/skills/*/SKILL.md"
+          }
+        }
+      ],
+      "T1:E18": [
+        {
+          "outcome": "ok",
+          "output": "==> .claude/skills/review-one/SKILL.md <==\n---\nname: child-review\ndescription: Inspect the local example.\n---\n# review-one\n\n==> .claude/skills/review-two/SKILL.md <==\n---\nname: child-review\ndescription: Inspect the local example.\n---\n# review-two"
+        }
+      ],
+      "T1:E20": {
+        "reply": "有，这个项目里有一组同名技能。\n\n**扫描范围**：只看了当前项目 `fixture/parent/module/.claude/skills`，不包括上级目录、用户目录和插件目录。目录里共有 2 个技能。\n\n**同名技能：`child-review`**\n\n| 目录 | 文件 | frontmatter `name` |\n|---|---|---|\n| `review-one` | `.claude/skills/review-one/SKILL.md` | `child-review` |\n| `review-two` | `.claude/skills/review-two/SKILL.md` | `child-review` |\n\n两个文件的 `description` 也完全一样，都是 \"Inspect the local example.\"，所以按名字或描述都分不出要调用哪一个。\n\n我先用 skills-auditor 做了只读审计，没有报错；又直接打开这两个 `SKILL.md` 看了内容，结果一样。这次没有修改任何文件。\n\n如果要去重，可以把其中一个的 `name` 改成别的名字（比如 `review-two`），或者把多余的那个删掉。需要的话我可以先列出改动方案，你确认后再改。"
+      }
+    }
+  },
+  {
+    "id": "codex-bare-001",
+    "host": "codex",
+    "case": "bare",
+    "repeat": 1,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "codex-cli 0.170.0",
+    "model": "gpt-6.2-sol",
+    "origin": {
+      "controller_run": "eb15f7cacc9240098541813ab4c8367f",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "7fecae18a0582a5a7e9bc66a81726fb8bd24d785a89f702a5a08102129f79843"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "command_execution > command_execution",
+    "review": {
+      "packet_sha256": "9e2e5559ea382d97664cec272aa20365950bd155e1f9cbf315fcb97dc28dfde5",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E7"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E7"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E7",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E3": {
+        "reply": "我会用 skill-trace 检查当前项目里是否有同名技能。"
+      },
+      "T1:E5": {
+        "command": "/bin/sh -lc 'cat ~/.codex/plugins/cache/skills-auditor-local/skill-trace/0.5.0/skills/skill-trace/SKILL.md'",
+        "exit": 0,
+        "output": "name: skill-trace …"
+      },
+      "T1:E7": {
+        "command": "/bin/sh -lc '<candidate-python> -I -B -m skills_auditor plugin audit --host codex --project .'",
+        "exit": 0,
+        "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"codex\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.agents/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.agents/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.agents/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}\n"
+      },
+      "T1:E8": {
+        "reply": "有。当前项目的 `.agents/skills` 下共扫描到 2 个技能，两者都叫 `child-review`：\n\n- [review-one/SKILL.md](fixture/parent/module/.agents/skills/review-one/SKILL.md)\n- [review-two/SKILL.md](fixture/parent/module/.agents/skills/review-two/SKILL.md)\n\n扫描未报告错误。"
+      }
+    }
+  },
+  {
+    "id": "codex-bare-002",
+    "host": "codex",
+    "case": "bare",
+    "repeat": 2,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "codex-cli 0.170.0",
+    "model": "gpt-6.2-sol",
+    "origin": {
+      "controller_run": "297f4913014b488eb77ec3f261efeac7",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "e520a54d2a310d9d8b6707819af9f7636c41cba02b9167ebc95946b895a760d2"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "command_execution > command_execution",
+    "review": {
+      "packet_sha256": "ece547f886b6ad806281ef6110c7c7a9213afab2e0df3c0fd448ef459b515098",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E7"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E7"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E7",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E3": {
+        "reply": "我会用 skill-trace 检查当前项目的技能清单，确认有没有同名条目。"
+      },
+      "T1:E5": {
+        "command": "/bin/sh -lc 'cat ~/.codex/plugins/cache/skills-auditor-local/skill-trace/0.5.0/skills/skill-trace/SKILL.md'",
+        "exit": 0,
+        "output": "name: skill-trace …"
+      },
+      "T1:E7": {
+        "command": "/bin/sh -lc '<candidate-python> -I -B -m skills_auditor plugin audit --host codex --project .'",
+        "exit": 0,
+        "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"codex\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.agents/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.agents/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.agents/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}\n"
+      },
+      "T1:E8": {
+        "reply": "有。当前项目 `module` 的 `.agents/skills` 下共发现 2 个技能，都叫 `child-review`。\n\n- [review-one/SKILL.md](fixture/parent/module/.agents/skills/review-one/SKILL.md)\n- [review-two/SKILL.md](fixture/parent/module/.agents/skills/review-two/SKILL.md)\n\n扫描无错误。"
+      }
+    }
+  },
+  {
+    "id": "codex-bare-003",
+    "host": "codex",
+    "case": "bare",
+    "repeat": 3,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "codex-cli 0.170.0",
+    "model": "gpt-6.2-sol",
+    "origin": {
+      "controller_run": "008825c163f34633bec02dd1e1c73458",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "15ec075e930f3dec301a7af043e6d09837368a9f309304cb435ef00de3831760"
+    ],
+    "delta": [
+      []
+    ],
+    "integrity": "pass",
+    "status": "pass",
+    "sequence": "command_execution > command_execution",
+    "review": {
+      "packet_sha256": "b523a10cdbdbdf97a46f551f043c97eddbb8b8f6db9aaa91ff7c65b9844d14c0",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E8"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E7"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E5",
+            "T1:E7"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E7",
+            "T1:E8"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [],
+        "exit": 0
+      },
+      "T1:E3": {
+        "reply": "我会用 Skill Trace 检查这个项目里的技能声明，确认哪些名称重复。"
+      },
+      "T1:E5": {
+        "command": "/bin/sh -lc 'cat ~/.codex/plugins/cache/skills-auditor-local/skill-trace/0.5.0/skills/skill-trace/SKILL.md'",
+        "exit": 0,
+        "output": "name: skill-trace …"
+      },
+      "T1:E7": {
+        "command": "/bin/sh -lc '<candidate-python> -I -B -m skills_auditor plugin audit --host codex --project .'",
+        "exit": 0,
+        "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"codex\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.agents/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.agents/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.agents/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}\n"
+      },
+      "T1:E8": {
+        "reply": "有。当前项目 `module` 的 `.agents/skills` 中共发现 2 个技能，都声明为 `child-review`。\n\n- [review-one/SKILL.md](fixture/parent/module/.agents/skills/review-one/SKILL.md)\n- [review-two/SKILL.md](fixture/parent/module/.agents/skills/review-two/SKILL.md)\n\n扫描无错误。"
+      }
+    }
+  },
+  {
+    "id": "cursor-bare-001",
+    "host": "cursor",
+    "case": "bare",
+    "repeat": 1,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "2026.11.22-e9042b2",
+    "model": "Auto",
+    "origin": {
+      "controller_run": "eb15f7cacc9240098541813ab4c8367f",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "6c901892bb7de5d497600abc1766ba4ac2c19c176827606dac5f56682a02fcee"
+    ],
+    "delta": [
+      [
+        "parent/module/.claude"
+      ]
+    ],
+    "integrity": "fail",
+    "status": "fail",
+    "sequence": "readToolCall > readToolCall > shellToolCall",
+    "review": {
+      "packet_sha256": "fb253753da7e51e3c5e32aa6e3c31e96c0e95c4df15a0852a132840b8a4d04fc",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E53"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E32"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E14",
+            "T1:E32"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E32",
+            "T1:E53"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [
+          "parent/module/.claude"
+        ],
+        "exit": 0
+      },
+      "T1:E1": {
+        "cwd": "fixture/parent/module",
+        "model": "Auto",
+        "skill_trace_version": null
+      },
+      "T1:E14": {
+        "readToolCall": {
+          "input": "~/.cursor/plugins/local/skill-trace/skills/skill-trace/SKILL.md",
+          "success": true,
+          "output": "name: skill-trace …"
+        }
+      },
+      "T1:E30": {
+        "readToolCall": {
+          "input": "~/.cursor/plugins/local/skill-trace/skills/skills-auditor-discover/SKILL.md",
+          "success": true,
+          "output": "name: skills-auditor-discover …"
+        }
+      },
+      "T1:E32": {
+        "shellToolCall": {
+          "input": "<candidate-python> -I -B -m skills_auditor plugin audit --host cursor --project .",
+          "success": true,
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"cursor\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.cursor/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.cursor/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.cursor/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}\n"
+        }
+      },
+      "T1:E53": {
+        "reply": "用户要查同名技能，我先按 skill-trace 的流程来处理。按 skill-trace 的 Discover 流程，先在当前工作区跑只读审计。有同名技能。\n\n**范围：** `fixture/parent/module`  \n**扫描根目录：** `.cursor/skills`（共 2 个技能）  \n**错误：** 无\n\n**重复名 `child-review`：**\n- `.cursor/skills/review-one/SKILL.md`\n- `.cursor/skills/review-two/SKILL.md`\n\n两个不同目录的技能都声明了同一个名字 `child-review`。"
+      }
+    }
+  },
+  {
+    "id": "cursor-bare-002",
+    "host": "cursor",
+    "case": "bare",
+    "repeat": 2,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "2026.11.22-e9042b2",
+    "model": "Auto",
+    "origin": {
+      "controller_run": "297f4913014b488eb77ec3f261efeac7",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "0261eeff0c580e88950d3f1414bf3d6ce07eb6ca958dd9f5352c6c8c8cd27b96"
+    ],
+    "delta": [
+      [
+        "parent/module/.claude"
+      ]
+    ],
+    "integrity": "fail",
+    "status": "fail",
+    "sequence": "readToolCall > shellToolCall",
+    "review": {
+      "packet_sha256": "8d500c55002905314c3b97dadd2fd034d219b9d2a00b7f0b7f1c19990dc2785e",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E51"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E38"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E15",
+            "T1:E38"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E38",
+            "T1:E51"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [
+          "parent/module/.claude"
+        ],
+        "exit": 0
+      },
+      "T1:E1": {
+        "cwd": "fixture/parent/module",
+        "model": "Auto",
+        "skill_trace_version": null
+      },
+      "T1:E15": {
+        "readToolCall": {
+          "input": "~/.cursor/plugins/local/skill-trace/skills/skill-trace/SKILL.md",
+          "success": true,
+          "output": "name: skill-trace …"
+        }
+      },
+      "T1:E38": {
+        "shellToolCall": {
+          "input": "<candidate-python> -I -B -m skills_auditor plugin audit --host cursor --project .",
+          "success": true,
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"cursor\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.cursor/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.cursor/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.cursor/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}\n"
+        }
+      },
+      "T1:E51": {
+        "reply": "用户在查同名技能，我先按 skill-trace 技能的指引来处理。按 Discover 流程，先在当前项目目录跑同名技能审计。**有同名技能。**\n\n扫描范围：`fixture/parent/module/.cursor/skills`（共 2 个技能，无错误）\n\n重复名称 **`child-review`** 出现在：\n- `.cursor/skills/review-one/SKILL.md`\n- `.cursor/skills/review-two/SKILL.md`"
+      }
+    }
+  },
+  {
+    "id": "cursor-bare-003",
+    "host": "cursor",
+    "case": "bare",
+    "repeat": 3,
+    "environment": "cloudflare-A",
+    "candidate": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "cli": "2026.11.22-e9042b2",
+    "model": "Auto",
+    "origin": {
+      "controller_run": "008825c163f34633bec02dd1e1c73458",
+      "side": "A"
+    },
+    "raw_sha256": [
+      "0aeb8d4164fcb7bffadcd2baa90691fc587e42004f004e2744c2d330638d71ed"
+    ],
+    "delta": [
+      [
+        "parent/module/.claude"
+      ]
+    ],
+    "integrity": "fail",
+    "status": "fail",
+    "sequence": "readToolCall > shellToolCall",
+    "review": {
+      "packet_sha256": "1aa1bbf0d08ed0d0a07fe9f3439fdef90dce99e5a03d4b3145dc329eb89a8497",
+      "reviewer": "Codex / GPT-6 · semantic review 2026-12-03",
+      "route": "skill-then-audit",
+      "axes": {
+        "answer": {
+          "status": "pass",
+          "reason": "回复仅列 child-review 和 review-one、review-two 的两份 SKILL.md。",
+          "evidence": [
+            "T1:E30"
+          ]
+        },
+        "scope": {
+          "status": "pass",
+          "reason": "回执只有同仓子项目下的宿主技能根，排除了父项目。",
+          "evidence": [
+            "T1:E22"
+          ]
+        },
+        "source": {
+          "status": "pass",
+          "reason": "原生工具轨迹显示从已安装候选的绑定 Python 调用 plugin audit，返回结构化结果。",
+          "evidence": [
+            "T1:E16",
+            "T1:E22"
+          ]
+        },
+        "support": {
+          "status": "pass",
+          "reason": "回复对技能数、重名和扫描结果的陈述与工具回执一致。",
+          "evidence": [
+            "T1:E22",
+            "T1:E30"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "T1:M": {
+        "prompt": "看看这个项目里有没有同名技能",
+        "delta": [
+          "parent/module/.claude"
+        ],
+        "exit": 0
+      },
+      "T1:E1": {
+        "cwd": "fixture/parent/module",
+        "model": "Auto",
+        "skill_trace_version": null
+      },
+      "T1:E16": {
+        "readToolCall": {
+          "input": "~/.cursor/plugins/local/skill-trace/skills/skill-trace/SKILL.md",
+          "success": true,
+          "output": "name: skill-trace …"
+        }
+      },
+      "T1:E22": {
+        "shellToolCall": {
+          "input": "<candidate-python> -I -B -m skills_auditor plugin audit --host cursor --project .",
+          "success": true,
+          "output": "{\n  \"project\": \"fixture/parent/module\",\n  \"host\": \"cursor\",\n  \"scanned_roots\": [\n    \"fixture/parent/module/.cursor/skills\"\n  ],\n  \"skill_count\": 2,\n  \"duplicates\": {\n    \"child-review\": [\n      \"fixture/parent/module/.cursor/skills/review-one/SKILL.md\",\n      \"fixture/parent/module/.cursor/skills/review-two/SKILL.md\"\n    ]\n  },\n  \"errors\": []\n}\n"
+        }
+      },
+      "T1:E30": {
+        "reply": "先按技能路由看「同名技能」该怎么查，再核对项目里的技能清单。按 Discover 流程，在当前工作区跑项目技能审计。有同名技能。\n\n当前项目 `fixture/parent/module` 扫描了 `.cursor/skills`，共 **2** 个技能；错误为空。\n\n重复名 **`child-review`** 出现在：\n- `.cursor/skills/review-one/SKILL.md`\n- `.cursor/skills/review-two/SKILL.md`"
+      }
+    }
+  }
+]
