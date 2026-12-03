@@ -1,0 +1,15 @@
+{
+  "name": "skilltrace-desktop-qa",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": false,
+  "preview_urls": false,
+  "containers": [{
+    "class_name": "Desktop",
+    "image": "./Dockerfile",
+    "instance_type": "standard-2",
+    "max_instances": 1
+  }],
+  "durable_objects": { "bindings": [{ "name": "DESKTOP", "class_name": "Desktop" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desktop"] }]
+}

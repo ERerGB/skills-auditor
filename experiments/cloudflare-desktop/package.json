@@ -1,0 +1,7 @@
+{
+  "name": "skilltrace-desktop-qa",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@cloudflare/containers": "0.3.7", "jose": "6.2.19" },
+  "devDependencies": { "wrangler": "4.170.0" }
+}
