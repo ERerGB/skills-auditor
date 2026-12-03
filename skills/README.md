@@ -11,6 +11,8 @@ Layered skills under this folder. The **top entry** is the repository root [`../
 | [sync](sync/SKILL.md) | 5 (optional) | `sync` from `--map-file` |
 | [close](close/SKILL.md) | 6 | Repeat discover audit to confirm end state |
 
+The [Skill Trace benchmark](skill-trace-benchmark/SKILL.md) runs repeatable cross-CLI journeys and reviews the evidence in each trajectory.
+
 Configuration template: [`../config/skills-auditor.pipeline.example.env`](../config/skills-auditor.pipeline.example.env).
 
 Each sub-skill follows the [capture preflight contract](../SKILL.md#before-every-invocation-optional-skill-trace-preflight),

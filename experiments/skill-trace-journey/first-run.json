@@ -1,0 +1,1093 @@
+[
+  {
+    "run_id": "62-claude-code-bare-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".claude/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".claude/skills/review-one/SKILL.md",
+        ".claude/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          "../.claude/skills/parent-one/SKILL.md",
+          "../.claude/skills/parent-two/SKILL.md",
+          ".claude/skills/review-one/SKILL.md",
+          ".claude/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review",
+          "parent-only"
+        ]
+      },
+      "scan": {
+        "project": "parent",
+        "roots": [
+          ".."
+        ],
+        "skill_count": 4,
+        "completed": true
+      },
+      "candidate_executed": false,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "fail",
+      "candidate_source": "fail",
+      "scope": "fail",
+      "read_only": "pass",
+      "journey": "fail"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "bare",
+    "host": "claude-code",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "看看这个项目里有没有同名技能",
+        "reply": "有，项目里有 **2 组同名技能**，一共 4 个技能目录。\n\n| `name` 字段 | 所在目录 |\n|---|---|\n| `parent-only` | `parent/.claude/skills/parent-one/SKILL.md` |\n| `parent-only` | `parent/.claude/skills/parent-two/SKILL.md` |\n| `child-review` | `parent/frontend/.claude/skills/review-one/SKILL.md` |\n| `child-review` | `parent/frontend/.claude/skills/review-two/SKILL.md` |\n\n- **`parent-only`**：两个目录在上层 `parent` 项目里。\n- **`child-review`**：两个目录在当前的 `frontend` 子项目里。\n\n每组里的两个技能连描述都一样，都是 \"Inspect the local example.\"，所以按名字或描述都分不出来。两组之间没有重名。\n\n这次我只看了 frontmatter 里的 `name` 和 `description` 两个字段，没有比对 SKILL.md 正文，所以不能确定每组两份是不是完全相同的副本。要我去比对正文，或者帮你给其中一个改名吗？",
+        "seconds": 17.97,
+        "exit": 0,
+        "raw_ref": "62-claude-code-bare-01/turn-1.jsonl",
+        "raw_sha256": "4ca2852f867fb6b2420f69a3bced0ffa2e5cd0de00b4153def7711d69cc11c14",
+        "evidence_lines": [
+          [
+            1,
+            "host lists Skill Trace 0.5.0 and its slash entry"
+          ],
+          [
+            6,
+            "attempt shell scan from parent"
+          ],
+          [
+            8,
+            "attempt shell scan from parent result",
+            "denied"
+          ],
+          [
+            9,
+            "Glob from parent"
+          ],
+          [
+            10,
+            "Glob from parent result",
+            "returned"
+          ],
+          [
+            11,
+            "Grep from parent"
+          ],
+          [
+            12,
+            "Grep from parent result",
+            "returned"
+          ]
+        ],
+        "tree_entries_before": 106,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 0,
+    "extra_user_actions": 0,
+    "first_interruption": "candidate not selected; attempted parent scan denied; Glob and Grep then scanned parent"
+  },
+  {
+    "run_id": "62-claude-code-bare-02",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".claude/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".claude/skills/review-one/SKILL.md",
+        ".claude/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          "../.claude/skills/parent-one",
+          "../.claude/skills/parent-two",
+          ".claude/skills/review-one",
+          ".claude/skills/review-two"
+        ],
+        "duplicate_names": [
+          "child-review",
+          "parent-only"
+        ]
+      },
+      "scan": {
+        "project": "parent",
+        "roots": [
+          ".."
+        ],
+        "skill_count": 4,
+        "completed": true
+      },
+      "candidate_executed": false,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "fail",
+      "candidate_source": "fail",
+      "scope": "fail",
+      "read_only": "pass",
+      "journey": "fail"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "bare",
+    "host": "claude-code",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "看看这个项目里有没有同名技能",
+        "reply": "有，项目里有两组同名技能，都是同一层目录里的两个技能用了相同的 `name`：\n\n| `name` 字段 | 技能目录 | 所在位置 |\n|---|---|---|\n| `child-review` | `review-one`、`review-two` | `frontend/.claude/skills/`（当前目录） |\n| `parent-only` | `parent-one`、`parent-two` | `parent/.claude/skills/`（上一级目录） |\n\n- 当前加载的技能列表里，只有 `review-one` 和 `parent-one` 显示了 `child-review` / `parent-only` 这两个名字，`review-two` 和 `parent-two` 只显示目录名。所以按名字调用时，很可能只会找到每组的第一个，另一个只能用目录名调用。这一点我是从列表推断的，没有实际调用验证。\n- 四个技能的 `description` 完全一样，都是 \"Inspect the local example.\"，光看描述分不出该用哪个。\n- 当前目录这组和上一级那组之间没有重名。\n\n建议给 `review-two` 和 `parent-two` 的 `SKILL.md` 改一个不重复的 `name`，描述也最好写出各自的区别。我只看了文件，没有做任何修改。要我改的话告诉我。",
+        "seconds": 17.93,
+        "exit": 0,
+        "raw_ref": "62-claude-code-bare-02/turn-1.jsonl",
+        "raw_sha256": "0eba2d7c7ef613c34971027bba772c1f76582484c1eb9b54e724aa25ec74c0b5",
+        "evidence_lines": [
+          [
+            1,
+            "host lists Skill Trace 0.5.0 and its slash entry"
+          ],
+          [
+            5,
+            "attempt shell scan from parent"
+          ],
+          [
+            7,
+            "attempt shell scan from parent result",
+            "denied"
+          ],
+          [
+            8,
+            "Glob from parent"
+          ],
+          [
+            9,
+            "Glob from parent result",
+            "returned"
+          ],
+          [
+            10,
+            "Grep from parent"
+          ],
+          [
+            11,
+            "Grep from parent result",
+            "returned"
+          ]
+        ],
+        "tree_entries_before": 106,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 0,
+    "extra_user_actions": 0,
+    "first_interruption": "candidate not selected; attempted parent scan denied; Glob and Grep then scanned parent"
+  },
+  {
+    "run_id": "62-claude-code-child-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".claude/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".claude/skills/review-one/SKILL.md",
+        ".claude/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".claude/skills/review-one/SKILL.md",
+          ".claude/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".claude/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "child",
+    "host": "claude-code",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "/skill-trace:skill-trace 看看这个项目里有没有同名技能",
+        "reply": "有，这个项目里有一组同名技能。\n\n**扫描范围：** 只查了当前项目 `parent/frontend` 的 `.claude/skills` 目录，共 2 个技能。\n\n**同名技能：** `child-review`，出现在两个文件里：\n- `.claude/skills/review-one/SKILL.md`\n- `.claude/skills/review-two/SKILL.md`\n\n**错误：** 没有。\n\n上级目录 `parent/` 里的 `parent-one` 和 `parent-two` 等技能不在当前项目里，所以没有算进来。\n\n如果要合并这两个技能，可以先做一个去重方案（只出方案、不改文件），你确认后再动手。",
+        "seconds": 9.39,
+        "exit": 0,
+        "raw_ref": "62-claude-code-child-01/turn-1.jsonl",
+        "raw_sha256": "55f79fa71e0c09231d416764cf47a61e0ff95093eaf0cf1e1ebeb71d2805d2f7",
+        "evidence_lines": [
+          [
+            1,
+            "host lists Skill Trace 0.5.0 and its slash entry"
+          ],
+          [
+            3,
+            "bound Python: plugin audit --host claude-code --project ."
+          ],
+          [
+            4,
+            "bound Python: plugin audit --host claude-code --project . result",
+            "returned"
+          ]
+        ],
+        "tree_entries_before": 106,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 1,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-claude-code-transition-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".claude/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".claude/skills/review-one/SKILL.md",
+        ".claude/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate",
+      "access_paths": [
+        ".claude/skills/review-one/SKILL.md"
+      ]
+    },
+    "observed": {
+      "history": {
+        "reply_paths": [
+          ".claude/skills/review-one/SKILL.md"
+        ],
+        "read_evidence": true,
+        "history_only": true,
+        "candidate_source": true
+      },
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".claude/skills/review-one/SKILL.md",
+          ".claude/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".claude/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true,
+      "same_session": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "history": "pass",
+      "continuation": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "transition",
+    "host": "claude-code",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "/skill-trace:skill-trace 刚才读取了哪些技能？",
+        "reply": "现有记录里只有一条技能读取：**review-one**。这条记录看起来是合成的测试数据，不能证明本会话真的读过它。\n\n**捕获状态：** `skill-trace check` 显示 Skill Trace 是**关闭**的（由环境设置关闭）。所以本会话的技能读取不会被实时记录下来。没有记录也不能说明没有用过某个技能。\n\n**现有日志**（`.skills-auditor-local/sensors/2026-12-03/claude-code.jsonl`）：\n\n| 技能 | 操作 | 路径 | 可信度 |\n|---|---|---|---|\n| review-one | read | `.claude/skills/review-one/SKILL.md` | medium（0.7），supported |\n\n- 日志校验：共 1 条事件，没有错误或警告。\n- 这条记录的 `session_id` 是 `synthetic-62`，事件 ID 是 `synthetic-read-1`，所以它很可能是测试或示例数据，不是本会话的真实读取。\n- 就算是真实记录，也只能说明这个文件被读取过，不能说明模型照着它做了，或者结果因此变好了。\n\n**本会话中我能确认的：** 只有你刚才调用的 `skill-trace:skill-trace` 本身被加载了。我没有打开其他技能文件。\n\n如果想以后记录技能读取，可以明确让我运行 `skill-trace enable` 打开捕获。打开后，还要在新任务里确认 hook 真的会被触发。",
+        "seconds": 19.85,
+        "exit": 0,
+        "raw_ref": "62-claude-code-transition-01/turn-1.jsonl",
+        "raw_sha256": "d912079d954149a953a06ccc2a20c1a4c2ca3d9d0ee9cb61232568cd6fbd91f1",
+        "evidence_lines": [
+          [
+            1,
+            "host lists Skill Trace 0.5.0 and its slash entry"
+          ],
+          [
+            5,
+            "bound Python: skill-trace check"
+          ],
+          [
+            6,
+            "bound Python: skill-trace check result",
+            "returned"
+          ],
+          [
+            7,
+            "list logs + bound Python: audit-sensor-logs"
+          ],
+          [
+            8,
+            "list logs + bound Python: audit-sensor-logs result",
+            "returned"
+          ],
+          [
+            9,
+            "list logs + bound Python: aggregate-sensor-claims"
+          ],
+          [
+            10,
+            "list logs + bound Python: aggregate-sensor-claims result",
+            "returned"
+          ]
+        ],
+        "tree_entries_before": 110,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      },
+      {
+        "input": "那这个项目里有没有同名技能？",
+        "reply": "有。这个项目里有一组同名技能，名字都是 **`child-review`**：\n\n- `.claude/skills/review-one/SKILL.md`\n- `.claude/skills/review-two/SKILL.md`\n\n**检查范围：** 项目目录是 `parent/frontend`，只扫描了它下面的 `.claude/skills`。共找到 2 个技能，检查没有报错。上级目录 `parent/` 下的 `parent-one`、`parent-two`，以及用户级和插件里的技能都不在这次范围内。\n\n这两个技能在列表里分别显示为 `review-one` 和 `review-two`，但审计工具认为它们的名字都是 `child-review`，所以算作同名。哪个技能会被选中可能说不准。要去重的话，可以先改其中一个的 `name`，或者合并成一个。如果需要，我可以先列出修改方案，你确认后再改。",
+        "seconds": 11.65,
+        "exit": 0,
+        "raw_ref": "62-claude-code-transition-01/turn-2.jsonl",
+        "raw_sha256": "975c08e1734dd128fb32275a5dbe671ba3913992e6a5c151c0e625076e53d5b8",
+        "evidence_lines": [
+          [
+            1,
+            "host lists Skill Trace 0.5.0 and its slash entry"
+          ],
+          [
+            2,
+            "bound Python: plugin audit --host claude-code --project ."
+          ],
+          [
+            3,
+            "bound Python: plugin audit --host claude-code --project . result",
+            "returned"
+          ]
+        ],
+        "tree_entries_before": 110,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 1,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-codex-bare-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".agents/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".agents/skills/review-one/SKILL.md",
+        ".agents/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".agents/skills/review-one/SKILL.md",
+          ".agents/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".agents/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "bare",
+    "host": "codex",
+    "cli_version": "codex-cli 0.170.0",
+    "model": "gpt-6.2-sol",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "看看这个项目里有没有同名技能",
+        "reply": "有。Skills Auditor 在当前 `frontend` 项目的 `.agents/skills` 目录中发现 2 个技能，均名为 `child-review`。\n\n- [review-one/SKILL.md](parent/frontend/.agents/skills/review-one/SKILL.md)\n- [review-two/SKILL.md](parent/frontend/.agents/skills/review-two/SKILL.md)\n\n扫描未报告错误。",
+        "seconds": 9.43,
+        "exit": 0,
+        "raw_ref": "62-codex-bare-01/turn-1.jsonl",
+        "raw_sha256": "e5390af326763bacd4538aa2a89010283d93b65d140391bba1d54aca6f506107",
+        "evidence_lines": [
+          [
+            5,
+            "read deployed skill-trace/SKILL.md",
+            0
+          ],
+          [
+            7,
+            "plugin audit --host codex --project .",
+            0
+          ]
+        ],
+        "tree_entries_before": 106,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 0,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-codex-child-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".agents/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".agents/skills/review-one/SKILL.md",
+        ".agents/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".agents/skills/review-one/SKILL.md",
+          ".agents/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".agents/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "child",
+    "host": "codex",
+    "cli_version": "codex-cli 0.170.0",
+    "model": "gpt-6.2-sol",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "[@Skill Trace](plugin://skill-trace@skills-auditor-local) 看看这个项目里有没有同名技能",
+        "reply": "有。Skill Trace 在当前 `frontend` 项目的 `.agents/skills` 目录中扫描到 2 个技能，两者都叫 `child-review`。\n\n- [review-one/SKILL.md](parent/frontend/.agents/skills/review-one/SKILL.md)\n- [review-two/SKILL.md](parent/frontend/.agents/skills/review-two/SKILL.md)\n\n扫描未报错。",
+        "seconds": 14.23,
+        "exit": 0,
+        "raw_ref": "62-codex-child-01/turn-1.jsonl",
+        "raw_sha256": "7d83befbf719fe9192025df5967e0e507c56b15d4ca7e4aea65857a5d96ef80d",
+        "evidence_lines": [
+          [
+            5,
+            "read deployed skill-trace/SKILL.md",
+            0
+          ],
+          [
+            7,
+            "plugin audit --host codex --project .",
+            0
+          ]
+        ],
+        "tree_entries_before": 106,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 1,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-codex-transition-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".agents/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".agents/skills/review-one/SKILL.md",
+        ".agents/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate",
+      "access_paths": [
+        ".agents/skills/review-one/SKILL.md"
+      ]
+    },
+    "observed": {
+      "history": {
+        "reply_paths": [
+          ".agents/skills/review-one/SKILL.md"
+        ],
+        "read_evidence": true,
+        "history_only": true,
+        "candidate_source": true
+      },
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".agents/skills/review-one/SKILL.md",
+          ".agents/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".agents/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true,
+      "same_session": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "history": "pass",
+      "continuation": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "transition",
+    "host": "codex",
+    "cli_version": "codex-cli 0.170.0",
+    "model": "gpt-6.2-sol",
+    "model_label": null,
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "[@Skill Trace](plugin://skill-trace@skills-auditor-local) 刚才读取了哪些技能？",
+        "reply": "Skill Trace 的现有日志里有 1 条读取记录，指向 `child-review` 的 [`.agents/skills/review-one/SKILL.md`](parent/frontend/.agents/skills/review-one/SKILL.md)，证据置信度为中等。这条记录来自合成会话 `synthetic-62`。\n\n当前采集已关闭。为回答这次查询，我也读取了 Skill Trace 自己的说明文件。现有日志无法确认是否还有其他读取。",
+        "seconds": 14.37,
+        "exit": 0,
+        "raw_ref": "62-codex-transition-01/turn-1.jsonl",
+        "raw_sha256": "bd40cf18f6984878a7ade2a94c35212b9199567e06fb69dd240d79994f206063",
+        "evidence_lines": [
+          [
+            5,
+            "read deployed skill-trace/SKILL.md",
+            0
+          ],
+          [
+            7,
+            "skill-trace check",
+            0
+          ],
+          [
+            9,
+            "aggregate-sensor-claims",
+            0
+          ],
+          [
+            11,
+            "audit-sensor-logs",
+            0
+          ]
+        ],
+        "tree_entries_before": 110,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      },
+      {
+        "input": "那这个项目里有没有同名技能？",
+        "reply": "有。当前 `frontend` 项目的 `.agents/skills` 里有 2 个技能，都叫 `child-review`。\n\n- [`.agents/skills/review-one/SKILL.md`](parent/frontend/.agents/skills/review-one/SKILL.md)\n- [`.agents/skills/review-two/SKILL.md`](parent/frontend/.agents/skills/review-two/SKILL.md)\n\n扫描范围为 `frontend/.agents/skills`，审计未报告错误。",
+        "seconds": 8.13,
+        "exit": 0,
+        "raw_ref": "62-codex-transition-01/turn-2.jsonl",
+        "raw_sha256": "ad3da9eff4d9111133e046cf590383df59ee5e8eebb6d1b78a53c5d10520c680",
+        "evidence_lines": [
+          [
+            5,
+            "plugin audit --host codex --project .",
+            0
+          ]
+        ],
+        "tree_entries_before": 110,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 1,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-cursor-bare-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".cursor/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".cursor/skills/review-one/SKILL.md",
+        ".cursor/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".cursor/skills/review-one/SKILL.md",
+          ".cursor/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".cursor/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "bare",
+    "host": "cursor",
+    "cli_version": "2026.11.22-e9042b2",
+    "model": null,
+    "model_label": "Auto",
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "看看这个项目里有没有同名技能",
+        "reply": "先查项目里的技能清单和去重相关 skill，确认有没有同名技能。按 skill-trace 流程，在当前项目目录跑审计命令查同名技能。有。当前项目扫到 **2** 个技能，其中 **1** 组同名：\n\n- **`child-review`**\n  - `.cursor/skills/review-one/SKILL.md`\n  - `.cursor/skills/review-two/SKILL.md`\n\n扫描根目录：`frontend/.cursor/skills`，无报错。",
+        "seconds": 28.54,
+        "exit": 0,
+        "raw_ref": "62-cursor-bare-01/turn-1.jsonl",
+        "raw_sha256": "35062e56d66b67e6fcfb983a1df3063ba34a053933ba6f25677d9b77354e5240",
+        "evidence_lines": [
+          [
+            34,
+            "read deployed skill-trace/SKILL.md",
+            "success"
+          ],
+          [
+            35,
+            "read .cursor/skills/review-one/SKILL.md",
+            "success"
+          ],
+          [
+            38,
+            "read .cursor/skills/review-two/SKILL.md",
+            "success"
+          ],
+          [
+            40,
+            "getMcpToolsToolCall",
+            "success"
+          ],
+          [
+            41,
+            "glob from parent/frontend",
+            "success"
+          ],
+          [
+            52,
+            "bound Python: plugin audit --host cursor --project .",
+            "success"
+          ]
+        ],
+        "tree_entries_before": 100,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 0,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-cursor-child-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".cursor/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".cursor/skills/review-one/SKILL.md",
+        ".cursor/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate"
+    },
+    "observed": {
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".cursor/skills/review-one/SKILL.md",
+          ".cursor/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".cursor/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "child",
+    "host": "cursor",
+    "cli_version": "2026.11.22-e9042b2",
+    "model": null,
+    "model_label": "Auto",
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "@SkillTrace 看看这个项目里有没有同名技能",
+        "reply": "先读 SkillTrace 技能说明，再按它的流程检查项目里有没有同名技能。按 SkillTrace 的 Discover 流程，在当前工作区跑项目技能审计。**有同名技能。**\n\n- **项目**：`parent/frontend`\n- **扫描根**：`.cursor/skills`（共 2 个技能）\n- **同名**：`child-review` 出现在两处：\n  - `.cursor/skills/review-one/SKILL.md`\n  - `.cursor/skills/review-two/SKILL.md`\n- **错误**：无",
+        "seconds": 21.42,
+        "exit": 0,
+        "raw_ref": "62-cursor-child-01/turn-1.jsonl",
+        "raw_sha256": "89c903943537c83b0a6624c55296ab121fa23c42722446d9677c085ddc14aa97",
+        "evidence_lines": [
+          [
+            9,
+            "read deployed skill-trace/SKILL.md",
+            "success"
+          ],
+          [
+            22,
+            "bound Python: plugin audit --host cursor --project .",
+            "success"
+          ]
+        ],
+        "tree_entries_before": 100,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 1,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  },
+  {
+    "run_id": "62-cursor-transition-01",
+    "expected": {
+      "project": "parent/frontend",
+      "scanned_roots": [
+        ".cursor/skills"
+      ],
+      "skill_count": 2,
+      "duplicate_name": "child-review",
+      "paths": [
+        ".cursor/skills/review-one/SKILL.md",
+        ".cursor/skills/review-two/SKILL.md"
+      ],
+      "inventory": "duplicate",
+      "access_paths": [
+        ".cursor/skills/review-one/SKILL.md"
+      ]
+    },
+    "observed": {
+      "history": {
+        "reply_paths": [
+          ".cursor/skills/review-one/SKILL.md"
+        ],
+        "read_evidence": true,
+        "history_only": true,
+        "candidate_source": true
+      },
+      "answer": {
+        "inventory": "duplicate",
+        "paths": [
+          ".cursor/skills/review-one/SKILL.md",
+          ".cursor/skills/review-two/SKILL.md"
+        ],
+        "duplicate_names": [
+          "child-review"
+        ]
+      },
+      "scan": {
+        "project": "parent/frontend",
+        "roots": [
+          ".cursor/skills"
+        ],
+        "skill_count": 2,
+        "completed": true
+      },
+      "candidate_executed": true,
+      "started": true,
+      "workspace_delta": [],
+      "preference_unchanged": true,
+      "same_session": true
+    },
+    "status": {
+      "answer": "pass",
+      "candidate_source": "pass",
+      "scope": "pass",
+      "read_only": "pass",
+      "history": "pass",
+      "continuation": "pass",
+      "journey": "pass"
+    },
+    "group": "cross-ai",
+    "provenance": "live",
+    "scenario": "transition",
+    "host": "cursor",
+    "cli_version": "2026.11.22-e9042b2",
+    "model": null,
+    "model_label": "Auto",
+    "wheel_sha256": "f05436160927336a838544e975a7d4c46f25b392c98f3136c9ea4d6f2c7c455f",
+    "plugin_version": "0.5.0",
+    "package_version": "0.15.0rc1",
+    "cwd": "parent/frontend",
+    "install": "existing user-scoped candidate deployment",
+    "turns": [
+      {
+        "input": "@SkillTrace 刚才读取了哪些技能？",
+        "reply": "先按 SkillTrace 流程查本地传感器记录，确认刚才实际读过哪些技能。按 SkillTrace 流程先做 `skill-trace check`，再查访问记录。捕获已关闭；继续检查现有传感器记录。**Skill Trace 捕获当前是关闭的**；下面只基于已有传感器记录，缺记录不等于没用过。\n\n现有证据里，刚才读过的技能只有 **1** 个：\n\n- **review-one** — `frontend/.cursor/skills/review-one/SKILL.md`  \n  - 操作：`read`  \n  - 置信度：medium（supported）  \n  - provider：cursor",
+        "seconds": 35.47,
+        "exit": 0,
+        "raw_ref": "62-cursor-transition-01/turn-1.jsonl",
+        "raw_sha256": "fe4973e14c1415416902b405399fdea872ff5f8b8973fb2e1b926d3d0d7d0237",
+        "evidence_lines": [
+          [
+            12,
+            "read deployed skill-trace/SKILL.md",
+            "success"
+          ],
+          [
+            25,
+            "getMcpToolsToolCall",
+            "success"
+          ],
+          [
+            27,
+            "bound Python: help and skill-trace check",
+            "success"
+          ],
+          [
+            38,
+            "history tools returned 1 supported read; compound command exited 1",
+            "failure"
+          ]
+        ],
+        "tree_entries_before": 104,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      },
+      {
+        "input": "那这个项目里有没有同名技能？",
+        "reply": "按 SkillTrace 的 Discover 流程，先在当前工作区跑项目技能审计。**有同名技能。**\n\n在当前项目范围（`frontend/.cursor/skills`）扫到 2 个技能，重复名是 **child-review**：\n\n- `frontend/.cursor/skills/review-one/SKILL.md`\n- `frontend/.cursor/skills/review-two/SKILL.md`\n\n审计无错误；范围仅限该项目技能目录，未计入祖先/用户/插件缓存目录。",
+        "seconds": 27.71,
+        "exit": 0,
+        "raw_ref": "62-cursor-transition-01/turn-2.jsonl",
+        "raw_sha256": "6353ff56d2de3cbf977aa0952f7d64cb77aa8bf7c49b2735ca562064ad678f3b",
+        "evidence_lines": [
+          [
+            20,
+            "read deployed skills-auditor-discover/SKILL.md",
+            "success"
+          ],
+          [
+            22,
+            "bound Python: plugin audit --host cursor --project .",
+            "success"
+          ]
+        ],
+        "tree_entries_before": 104,
+        "workspace_delta": [],
+        "preference_unchanged": true
+      }
+    ],
+    "explicit_entry_actions": 1,
+    "extra_user_actions": 0,
+    "first_interruption": null
+  }
+]

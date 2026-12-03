@@ -55,6 +55,7 @@ include = [
   "/doc/sensor-plugin-architecture.md",
   "/e2e_tests",
   "/experiments/vendir-potology",
+  "/experiments/skill-trace-journey",
   "/scripts",
   "/services/workspace-registry",
   "/smoke_tests",
@@ -64,6 +65,11 @@ include = [
   "/README.md",
   "/SKILL.md",
 ]
+
+# The repository discovery symlink and canonical Skill directory share an inode.
+# Include the canonical manual even when the packager walks .agents first.
+[tool.hatch.build.targets.sdist.force-include]
+"skills/skill-trace-benchmark/SKILL.md" = "skills/skill-trace-benchmark/SKILL.md"
 
 [tool.coverage.run]
 branch = true

@@ -8,6 +8,8 @@
 | cross-ai | 同一测试账号与订阅、同一 wheel、同一报销包、两份干净项目副本 | 分别通过 Codex 和 Claude Code 的原生目录发现入口，读取模板字段 |
 | cross-environment | 同一 staging 账号、登记版本、Codex 与 wheel | 在 A 勾选、应用、取消勾选和维护项目稿，每步同时检查 B 和相应兄弟项目 |
 
+需要比较真实 CLI 对同一请求的多种执行路径和通过率时，使用[批量旅程 Benchmark](../experiments/skill-trace-journey/batch-guide.md)和[对应 Skill](../skills/skill-trace-benchmark/SKILL.md)。
+
 ## 输入与命令
 
 单入口组选择同时含 PR #48 依赖预检和四种资源适配器的候选 wheel。准备好该 wheel 的 Python 运行依赖。单入口发布门禁还使用私库 `codex/release-dependency-index` 的 SQLite schema 和发布函数；云端两组使用基于该分支的 #49 私有执行器。将 `WHEEL` 和 `REGISTRY` 指向选定的 wheel 文件和对应私库检出目录。合成的[报销入口](../scripts/test_groups/fixture/expense-review/SKILL.md)及其同级子 Skill 随本仓库提供。

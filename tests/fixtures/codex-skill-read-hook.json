@@ -5,5 +5,9 @@
   "tool_name": "Read",
   "tool_input": {
     "file_path": "/Users/me/.codex/skills/foo/SKILL.md"
+  },
+  "sample_reference": {
+    "label": "Codex skill-read hook event reference",
+    "url": "https://sample-reference.skilltrace.workers.dev/examples/af40f6dee826f3d8d31e7f5d"
   }
 }
