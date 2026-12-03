@@ -34,6 +34,8 @@ def create(area, case):
         raise ValueError("Expected an isolated profile and two fixture directories")
     output = area / "desktop" / case
     output.mkdir(parents=True, exist_ok=True)
+    controller = area / "desktop-control"
+    controller.mkdir(exist_ok=True)
     chat_app = "/Applications/ChatGPT.app"
     candidate_link = chat_link(f"{MENTION} {QUESTION}", codex)
     launcher(output, "ChatGPT 项目审计", [[
@@ -45,7 +47,7 @@ def create(area, case):
     cursor_link = "cursor://anysphere.cursor-deeplink/prompt?" + urlencode(
         {"text": f"@SkillTrace {QUESTION}"}, quote_via=quote)
     launcher(output, "Cursor 项目审计", [
-        [editor, "--new-window", str(cursor)],
+        [editor, "--reuse-window", str(cursor)],
         ["/usr/bin/open", "-a", "/Applications/Cursor.app", cursor_link],
     ])
     task = (f"[@Computer Use](plugin://computer-use@openai-bundled) "
@@ -53,8 +55,8 @@ def create(area, case):
             f"确认当前窗口的工作区路径，在插件入口提交「{QUESTION}」。"
             "记录实际选择的入口、加载的技能、项目路径和回复。权限提示交给用户确认。")
     launcher(output, "通过 Computer Use 验 Cursor", [
-        [editor, "--new-window", str(cursor)],
-        ["/usr/bin/open", "-a", chat_app, chat_link(task, cursor)],
+        [editor, "--reuse-window", str(cursor)],
+        ["/usr/bin/open", "-a", chat_app, chat_link(task, controller)],
     ])
     print(output)
 
