@@ -42,12 +42,14 @@ def create(area, case):
         candidate_link, "--args", f"--user-data-dir={area / 'desktop-profile'}",
     ]])
     editor = "/Applications/Cursor.app/Contents/Resources/app/bin/cursor"
-    cursor_link = "cursor://anysphere.cursor-deeplink/prompt?" + urlencode({"text": QUESTION}, quote_via=quote)
+    cursor_link = "cursor://anysphere.cursor-deeplink/prompt?" + urlencode(
+        {"text": f"@SkillTrace {QUESTION}"}, quote_via=quote)
     launcher(output, "Cursor 项目审计", [
         [editor, "--new-window", str(cursor)],
         ["/usr/bin/open", "-a", "/Applications/Cursor.app", cursor_link],
     ])
-    task = (f"使用 Computer Use 在 Cursor 编辑器打开的项目 {cursor} 内验收 Skill Trace。"
+    task = (f"[@Computer Use](plugin://computer-use@openai-bundled) "
+            f"在 Cursor 编辑器打开的项目 {cursor} 内验收 Skill Trace。"
             f"确认当前窗口的工作区路径，在插件入口提交「{QUESTION}」。"
             "记录实际选择的入口、加载的技能、项目路径和回复。权限提示交给用户确认。")
     launcher(output, "通过 Computer Use 验 Cursor", [
