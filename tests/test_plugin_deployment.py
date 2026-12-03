@@ -10,7 +10,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from skills_auditor import plugin
+import yaml
+
+from skills_auditor import claude_project_prompt, plugin
 from skills_auditor.project_audit import project_audit
 
 
@@ -22,11 +24,25 @@ class TestPlugin(unittest.TestCase):
 
     def test_native_payloads_and_references(self):
         import re
-        for host, hooks in (("codex", True), ("cursor", False), ("claude-code", False)):
+        for host, hooks in (("codex", True), ("cursor", False), ("claude-code", True)):
             root = self.root / host
-            plugin.render(root, host)
+            version = plugin.render(root, host)
+            self.assertEqual(version, "0.5.2" if host == "claude-code" else "0.5.0")
             payload = root if host == "cursor" else root / "plugins/skill-trace"
             self.assertEqual((payload / "hooks/hooks.json").is_file(), hooks)
+            entry = (payload / "skills/skill-trace/SKILL.md").read_text()
+            metadata = yaml.safe_load(entry.split("---", 2)[1])
+            if host == "claude-code":
+                hooks = json.loads((payload / "hooks/hooks.json").read_text())["hooks"]
+                self.assertEqual(hooks, {"UserPromptSubmit": [{"hooks": [{
+                    "type": "command", "command": sys.executable,
+                    "args": ["-I", "-B", "-m", "skills_auditor.claude_project_prompt"],
+                }]}]})
+                self.assertIn("同名技能", metadata["when_to_use"])
+                self.assertIn("session’s starting directory", metadata["when_to_use"])
+                self.assertFalse(metadata.get("disable-model-invocation", False))
+            else:
+                self.assertNotIn("when_to_use", metadata)
             manuals = sorted((payload / "skills").glob("*/SKILL.md"))
             self.assertEqual(len(manuals), 8)
             for manual in manuals:
@@ -36,6 +52,29 @@ class TestPlugin(unittest.TestCase):
                     target = link.split("#")[0]
                     if target and "://" not in target:
                         self.assertTrue((manual.parent / target).is_file(), link)
+
+    def test_claude_prompt_routes_only_standalone_project_duplicate_questions(self):
+        event = {"hook_event_name": "UserPromptSubmit", "cwd": "/not-a-command"}
+        for text in ("看看这个项目里有没有同名技能", "那这个项目里有没有同名技能？",
+                     "帮我查查当前目录下有没有名字重复的技能。", "这个项目里有无重名的技能？",
+                     "Does this project have duplicate skill names?",
+                     "Are there any duplicate skill names in the current directory?"):
+            with self.subTest(prompt=text), patch.object(sys, "executable", "/env path/python"):
+                output = claude_project_prompt.prompt_context(dict(event, prompt=text))
+                self.assertEqual(output["hookSpecificOutput"]["hookEventName"], "UserPromptSubmit")
+                context = output["hookSpecificOutput"]["additionalContext"]
+                self.assertIn("'/env path/python' -I -B -m skills_auditor plugin audit "
+                              "--host claude-code --project .", context)
+                self.assertNotIn(event["cwd"], context)
+                self.assertNotIn(text, context)
+        for text in ("刚才读取了哪些技能？", "看看父项目里有没有同名技能", "只回复收到。",
+                     "解释一下“看看这个项目里有没有同名技能”是什么意思",
+                     "看看这个项目里有没有同名技能，然后修改它们", "Dont check for duplicate skill names",
+                     "/skill-trace:skill-trace 看看这个项目里有没有同名技能", None):
+            with self.subTest(prompt=text):
+                self.assertIsNone(claude_project_prompt.prompt_context(dict(event, prompt=text)))
+        self.assertIsNone(claude_project_prompt.prompt_context(
+            dict(event, hook_event_name="SessionStart", prompt="看看这个项目里有没有同名技能")))
 
     def test_rerun_upgrade_and_preserve_modified_install(self):
         target = self.root / "cursor"
@@ -109,7 +148,7 @@ class TestPlugin(unittest.TestCase):
         target = self.root / "claude"
         selector = f"{plugin.NAME}@{plugin.MARKET}"
         ready = {"native_registration": "installed", "enabled": True, "content_matches": True,
-                 "marketplace_registered": True, "native_version": "0.5.0"}
+                 "marketplace_registered": True, "native_version": "0.5.2"}
         missing = dict(ready, native_registration="absent", enabled=None, marketplace_registered=False)
         stale = dict(ready, enabled=False, content_matches=False)
         with patch.object(plugin, "host_state", side_effect=[missing, ready, stale, ready, stale, stale]), \
