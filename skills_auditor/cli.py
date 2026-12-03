@@ -311,7 +311,7 @@ def load_mapping(map_file: Path) -> Dict[str, str]:
     return mapping
 
 
-def parse_skill_name(skill_md: Path) -> str:
+def parse_skill_name(skill_md: Path, *, require_declared: bool = False) -> str:
     text = skill_md.read_text(encoding="utf-8", errors="replace")
     # Body examples are not metadata. Preserve logical slash names.
     lines, error = _extract_frontmatter(text)
@@ -319,6 +319,8 @@ def parse_skill_name(skill_md: Path) -> str:
         fields, _ = _parse_frontmatter_scalars(lines, skill_md)
         if fields.get("name", "").strip():
             return fields["name"].strip()
+    if require_declared:
+        raise ValueError("missing declared skill name")
     return skill_md.parent.name
 
 
@@ -2211,6 +2213,8 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("workspace", help="Manage Skills across local and SSH workspaces; use workspace --help.")
+    from skills_auditor.plugin import register as register_plugin
+    register_plugin(sub)
     from skills_auditor.lifecycle.cli import register as register_lifecycle
     register_lifecycle(sub)
 
@@ -2865,6 +2869,10 @@ def _main(prog: Optional[str] = None) -> int:
         return run_control(args)
     if args.command not in {"record-sensor-event", "record-trigger-log"}:
         preflight_warning(getattr(args, "log_dir", None))
+
+    if args.command == "plugin":
+        from skills_auditor.plugin import run
+        return run(args)
 
     if args.command == "protocol":
         from skills_auditor.lifecycle.common import LifecycleError

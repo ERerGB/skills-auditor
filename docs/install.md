@@ -14,6 +14,29 @@ pipx install https://github.com/ERerGB/skills-auditor/releases/download/v0.14.0/
 skills-audit --version
 ```
 
+## Deploy Skill Trace to a chat host
+
+Install this release of the CLI first. From the same Python environment, run
+`skills-audit plugin deploy --host codex`, substituting `claude-code` or `cursor`
+for the other hosts. Open a fresh project session and select Skill Trace where the
+client offers a plugin picker. Ask “Does this project have duplicate skill names?”
+The plugin supplies eight skills and invokes the installed Python environment even
+when the desktop shell has a different PATH.
+
+`skills-audit plugin status --host codex` reports the source, version and native
+registration. Codex and Claude Code register a local marketplace for the current
+user. Cursor loads the local plugin directory when local imports are allowed;
+confirm enablement in the actual client. Same-name entries from other sources
+require a separate test profile or owner review. Re-run deploy after upgrading
+the CLI. Only the Codex package contains the optional sensor hooks.
+
+The read-only command `skills-audit plugin audit --host codex --project .` lists
+the current project's scanned skill roots and duplicate paths. Alias paths to one
+manual count once. An empty roots list means no project skill directory exists.
+Errors indicate incomplete coverage and return a nonzero exit. Existing log
+inspection and maintenance commands remain available with their own scopes.
+
+
 ## Virtual environment
 
 ```bash
